@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+@source '../views';
+@source '../js';
+
+@font-face { font-family: Figtree; src: url('../fonts/Figtree.ttf') format('truetype'); font-weight: 300 900; font-display: swap; }
+
+/* Warna sama dengan aplikasi ponsel (mobile/lib/core/theme.dart). */
+@theme {
+    --color-brand: #00695c;
+    --color-brand-dark: #00544b;
+    --color-tint: #e4f2f0;
+    --color-ink: #14211f;
+    --color-sub: #4b5e5a;
+    --color-canvas: #edf3f3;
+    --color-line: #e0e7e6;
+}
+
+@layer components {
+    .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer; }
+    .btn-alt { @apply inline-flex items-center justify-center rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium hover:bg-stone-100 cursor-pointer; }
+    .link { @apply text-sm font-medium text-emerald-700 hover:underline cursor-pointer; }
+    .link-red { @apply text-sm font-medium text-red-600 hover:underline cursor-pointer; }
+    .input { @apply w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-2 focus:outline-emerald-200; }
+    .card { @apply rounded-xl border border-stone-200 bg-white p-4; }
+    .title { @apply mb-4 text-xl font-bold; }
+    .tbl { @apply w-full text-left text-sm; }
+    .tbl th { @apply border-b border-stone-200 px-2 py-2 font-semibold text-stone-500; }
+    .tbl td { @apply border-b border-stone-100 px-2 py-2 align-top; }
+
+    .app-shell { font-family: Figtree, ui-sans-serif, system-ui, sans-serif; }
+    .logo { @apply inline-flex items-center gap-1.5 rounded-lg bg-linear-to-r from-brand-dark to-teal-600 px-2.5 py-1.5 text-sm font-extrabold whitespace-nowrap text-white; }
+    .icon-btn { @apply grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl border border-stone-300 bg-white text-sub hover:bg-canvas; }
+    .group-title { @apply mb-1 flex items-center justify-between px-3 py-1 text-xs font-bold tracking-wide text-sub uppercase; }
+    .nav-item { @apply mb-0.5 flex items-center gap-2.5 rounded-lg px-3 py-0.5 text-sm font-medium hover:bg-canvas; }
+    .nav-on { @apply bg-linear-to-r from-teal-600 to-brand font-bold text-white; }
+    .nav-on .nav-icon { @apply bg-white/20! text-white!; }
+    .nav-on + .pin { @apply text-white!; }
+    .pin { @apply absolute top-1/2 right-2 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded; }
+    .panel { @apply rounded-2xl border border-line bg-white p-5 shadow-sm; }
+    .panel-link { @apply cursor-pointer text-sm font-bold text-brand underline underline-offset-2; }
+}
+
+@media print {
+    body * { visibility: hidden; }
+    #receipt, #receipt * { visibility: visible; }
+    #receipt { position: absolute; top: 0; left: 0; margin: 0; box-shadow: none; }
+    @page { margin: 0; }
+}
