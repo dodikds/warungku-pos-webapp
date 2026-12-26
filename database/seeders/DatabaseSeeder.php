@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
     {
         abort_if(app()->isProduction(), 1, 'Seeder demo tidak boleh dijalankan di produksi.');
 
-        $tenant = Tenant::create(['name' => 'Toko Demo', 'active_until' => now()->addDays(14)]);
+        $tenant = Tenant::create(['name' => 'Toko Demo', 'active_until' => now()->addDays(config('pos.trial_days'))]);
         $user = new User(['name' => 'Pemilik Demo', 'email' => 'demo@example.com', 'password' => 'password123', 'role' => 'owner']);
         $user->tenant_id = $tenant->id;
         $user->save();
