@@ -12,7 +12,7 @@ const features = [
 const types = ['Warung & kelontong', 'Kafe & kedai kopi', 'Rumah makan', 'Butik', 'Toko bangunan', 'Bengkel', 'Laundry', 'Apotek kecil'];
 const steps = [['Daftar', 'Isi nama usaha, email, dan kata sandi.'], ['Masukkan produk', 'Tambah harga, barcode, dan stok awal.'], ['Mulai jualan', 'Pakai dari browser atau aplikasi di ponsel.'], ['Pantau', 'Lihat omzet dan stok dari mana saja.']];
 const faqs = [
-    ['Apakah ada biaya pasang?', 'Tidak ada. Hanya biaya langganan bulanan.'],
+    ['Apakah ada biaya pasang?', 'Tidak ada. Hanya biaya langganan, bisa per 1, 3, 6, atau 12 bulan.'],
     ['Bagaimana setelah masa coba habis?', 'Data Anda tetap bisa dibuka. Transaksi baru bisa dibuat lagi setelah berlangganan.'],
     ['Bisa dipakai tanpa internet?', 'Kasir di aplikasi ponsel bisa. Versi web membutuhkan internet.'],
     ['Printer apa yang didukung?', 'Web memakai dialog cetak browser. Aplikasi ponsel memakai printer thermal Bluetooth ESC/POS 58 atau 80 mm.'],
@@ -70,17 +70,28 @@ const faqs = [
     </section>
 
     <section id="harga" class="bg-white py-16">
-        <div class="mx-auto max-w-md px-4 text-center">
-            <h2 class="text-3xl font-bold">Satu paket, semua fitur</h2>
-            <div class="card mt-6 border-2 border-emerald-700 p-8">
-                <p><span class="text-5xl font-extrabold">{{ rp(config.price) }}</span><span class="text-stone-500"> /bulan</span></p>
-                <ul class="mt-6 space-y-2 text-sm">
+        <div class="mx-auto max-w-6xl px-4 text-center">
+            <h2 class="text-3xl font-bold">Semua fitur, pilih lama langganan</h2>
+            <p class="mt-2 text-stone-600">Makin lama berlangganan, makin hemat.</p>
+            <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <li v-for="p in config.plans" :key="p.months" class="card flex flex-col p-6">
+                    <h3 class="text-lg font-bold">{{ p.months }} bulan</h3>
+                    <p class="mt-3 text-3xl font-extrabold">{{ rp(p.price) }}</p>
+                    <template v-if="p.discount">
+                        <p class="mt-1 text-sm text-stone-500"><span class="sr-only">Harga normal </span><s>{{ rp(p.normal) }}</s></p>
+                        <p class="mt-3 text-sm font-semibold text-emerald-700">Hemat {{ p.discount }}%</p>
+                        <p class="text-sm text-stone-600">Jadi {{ rp(p.price / p.months) }} per bulan</p>
+                    </template>
+                </li>
+            </ul>
+            <div class="mx-auto max-w-md">
+                <ul class="mt-8 space-y-2 text-sm">
                     <li>Transaksi dan produk tanpa batas</li>
                     <li>Akun kasir tanpa biaya tambahan</li>
                     <li>Web, Android, dan iOS</li>
                     <li>Unduh data kapan saja</li>
                 </ul>
-                <RouterLink to="/daftar" class="btn mt-6 w-full">Coba gratis {{ config.trial }} hari</RouterLink>
+                <RouterLink to="/daftar" class="btn mt-6 w-full py-3">Coba gratis {{ config.trial }} hari</RouterLink>
             </div>
         </div>
     </section>

@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\BillingService;
 use App\Services\Midtrans;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class BillingController extends Controller
 {
@@ -27,6 +28,7 @@ class BillingController extends Controller
             'tenant' => $tenant,
             'active_users' => User::where('tenant_id', $tenant->id)->where('is_active', true)->count(),
             'price_monthly' => config('pos.price_monthly'),
+            'plans' => BillingService::plans(),
             'online_payment' => Midtrans::enabled(),
             'bank_info' => config('pos.bank_info'),
             'invoices' => $invoices,
@@ -35,7 +37,7 @@ class BillingController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate(['months' => ['required', 'integer', 'in:1,3,6,12']]);
+        $data = $request->validate(['months' => ['required', 'integer', Rule::in(array_keys(config('pos.plans')))]]);
 
         return response()->json($this->billing->pay($this->billing->createInvoice((int) $data['months']), $this->finishUrl($request)), 201);
     }

@@ -8,6 +8,6 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-stone-50 text-stone-800 antialiased">
-    <div id="app" data-brand="{{ config('pos.brand') }}" data-price="{{ config('pos.price_monthly') }}" data-trial="{{ config('pos.trial_days') }}"></div>
+    <div id="app" data-brand="{{ config('pos.brand') }}" data-price="{{ config('pos.price_monthly') }}" data-plans="{{ json_encode(App\Services\BillingService::plans()) }}" data-trial="{{ config('pos.trial_days') }}"></div>
 </body>
 </html>

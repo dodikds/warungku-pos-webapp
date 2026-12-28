@@ -12,10 +12,20 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class BillingService
 {
+    /** Pilihan paket beserta harganya setelah diskon; `normal` adalah harga tanpa diskon. */
+    public static function plans(): array
+    {
+        return collect(config('pos.plans'))->map(function (int $discount, int $months) {
+            $normal = config('pos.price_monthly') * $months;
+
+            return ['months' => $months, 'discount' => $discount, 'normal' => $normal, 'price' => (int) round($normal * (100 - $discount) / 100)];
+        })->values()->all();
+    }
+
     /** Satu toko paling banyak punya satu tagihan yang belum dibayar. */
     public function createInvoice(int $months): Invoice
     {
-        $amount = config('pos.price_monthly') * $months;
+        $amount = collect(static::plans())->firstWhere('months', $months)['price'];
 
         return Cache::lock('invoice-'.auth()->user()->tenant_id, 30)->block(20, function () use ($months, $amount) {
             $invoice = Invoice::where(['status' => 'pending', 'months' => $months, 'amount' => $amount])->latest('id')->first()

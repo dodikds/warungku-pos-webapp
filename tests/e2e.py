@@ -160,7 +160,7 @@ check('sinkron ulang tidak dobel', stock() == 1)
 
 # Tagihan manual
 s, inv = call('POST', 'billing', {'months': 3}, A)
-check('tagihan 3 bulan = 60000', s == 201 and inv['amount'] == 60000, inv)
+check('tagihan 3 bulan = 57000 (diskon 5%)', s == 201 and inv['amount'] == 57000, inv)
 check('pemilik toko tak bisa konfirmasi sendiri', call('POST', f"admin/invoices/{inv['id']}/confirm", {}, A)[0] == 403)
 tinker(f'App\\Models\\User::where("email","b-{run}@x.test")->update(["is_platform_admin"=>true]);')
 check('admin konfirmasi', call('POST', f"admin/invoices/{inv['id']}/confirm", {}, B)[0] == 204)

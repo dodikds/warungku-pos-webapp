@@ -100,7 +100,7 @@ check('kabar otomatis menyusul tidak memperpanjang lagi', $hook($state($old->cod
 
 [, $a] = $call('POST', 'billing', ['months' => 1]);
 [, $b] = $call('POST', 'billing', ['months' => 3]);
-check('ganti pilihan mematikan cara bayar yang lama', in_array($a['code'], $gateway['cancelled'], true) && $b['payment_url'] && $b['amount'] === 60000, $b);
+check('ganti pilihan mematikan cara bayar yang lama', in_array($a['code'], $gateway['cancelled'], true) && $b['payment_url'] && $b['amount'] === 57000 && end($gateway['pages'])['transaction_details']['gross_amount'] === 57000, $b);
 check('tagihan yang diganti ditolak', $call('POST', "billing/{$a['id']}/pay")[0] === 409);
 $gateway['status'][$a['code']] = $state($a['code'], 'settlement');
 [, $r] = $call('GET', 'billing');
@@ -111,7 +111,7 @@ $pages = count($gateway['pages']);
 [$s, $r] = $call('POST', "billing/{$b['id']}/pay");
 parse_str(parse_url($r['confirm_url'], PHP_URL_QUERY), $query);
 check('mode manual: tanpa halaman Midtrans', $s === 200 && $r['payment_url'] === null && $r['method'] === 'manual' && count($gateway['pages']) === $pages, $r);
-check('format WhatsApp terisi', str_starts_with($r['confirm_url'], 'https://wa.me/62800?') && str_starts_with($query['text'], 'KONFIRMASI PEMBAYARAN KASIR & CO') && str_contains($query['text'], $b['code']) && str_contains($query['text'], "Nama Toko: uji\nEmail: {$user->email}\nPaket: 3 bulan\nJumlah: Rp60.000\n"), $query);
+check('format WhatsApp terisi', str_starts_with($r['confirm_url'], 'https://wa.me/62800?') && str_starts_with($query['text'], 'KONFIRMASI PEMBAYARAN KASIR & CO') && str_contains($query['text'], $b['code']) && str_contains($query['text'], "Nama Toko: uji\nEmail: {$user->email}\nPaket: 3 bulan\nJumlah: Rp57.000\n"), $query);
 [, $r] = $call('GET', 'billing');
 check('daftar tagihan memuat tautan konfirmasi', ! $r['online_payment'] && collect($r['invoices'])->firstWhere('status', 'pending')['confirm_url'] !== null, $r);
 $user->is_platform_admin = true;

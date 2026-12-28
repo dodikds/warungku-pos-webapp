@@ -4,6 +4,7 @@ const el = document.getElementById('app');
 export const config = {
     brand: el?.dataset.brand || 'WarungKu POS',
     price: Number(el?.dataset.price || 20000),
+    plans: JSON.parse(el?.dataset.plans || '[]'),
     trial: Number(el?.dataset.trial || 3),
 };
 

@@ -43,11 +43,13 @@ check('tagihan memuat pengguna dan batas bayar', s == 201 and inv['users'] == [{
 d = call('GET', 'billing', token=A)[1]
 top = d['invoices'][0]
 check('perkiraan periode sebelum dibayar', d['active_users'] == 2 and top['id'] == inv['id'] and top['status'] == 'pending' and date(top['period_start']) == end and 88 <= (date(top['period_end']) - end).days <= 92, d)
+check('harga paket setelah diskon', [(p['months'], p['discount'], p['normal'], p['price']) for p in d['plans']] == [(1, 0, 20000, 20000), (3, 5, 60000, 57000), (6, 10, 120000, 108000), (12, 15, 240000, 204000)] and inv['amount'] == 57000, d)
+check('lama paket lain ditolak', call('POST', 'billing', {'months': 2}, A)[0] == 422)
 again = call('POST', 'billing', {'months': 3}, A)[1]
 check('tagihan yang sama dipakai lagi', again['id'] == inv['id'], again)
 year = call('POST', 'billing', {'months': 12}, A)[1]
 pend = lambda: [i['id'] for i in call('GET', 'billing', token=A)[1]['invoices'] if i['status'] != 'paid']
-check('pilihan lain menggantikan, tetap satu belum lunas', pend() == [year['id']] != [inv['id']], pend())
+check('pilihan lain menggantikan, tetap satu belum lunas', pend() == [year['id']] != [inv['id']] and year['amount'] == 204000, year)
 with ThreadPoolExecutor(4) as pool:
     list(pool.map(lambda m: call('POST', 'billing', {'months': m}, A), [1, 6, 1, 6]))
 check('dibuat bersamaan tetap satu', len(pend()) == 1, pend())
