@@ -12,7 +12,7 @@ class Invoice extends Model
     protected $guarded = ['id'];
 
     protected $casts = ['paid_at' => 'datetime', 'amount' => 'integer', 'months' => 'integer',
-        'period_start' => 'datetime', 'period_end' => 'datetime', 'due_at' => 'datetime', 'users' => 'array'];
+        'period_start' => 'datetime', 'period_end' => 'datetime', 'due_at' => 'datetime', 'payment_expires_at' => 'datetime', 'users' => 'array'];
 
     /** Masa coba dicatat sebagai tagihan Rp0 yang sudah lunas, supaya tampil di riwayat langganan. */
     public static function recordTrial(Tenant $tenant): void

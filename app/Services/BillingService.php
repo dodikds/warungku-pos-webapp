@@ -4,55 +4,123 @@ namespace App\Services;
 
 use App\Models\Invoice;
 use App\Models\Tenant;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class BillingService
 {
     /** Satu toko paling banyak punya satu tagihan yang belum dibayar. */
     public function createInvoice(int $months): Invoice
     {
-        $key = config('pos.midtrans.server_key');
         $amount = config('pos.price_monthly') * $months;
-        $method = $key ? 'midtrans' : 'manual';
 
-        return Cache::lock('invoice-'.auth()->user()->tenant_id, 30)->block(20, function () use ($months, $amount, $method, $key) {
-            $same = Invoice::where(['status' => 'pending', 'months' => $months, 'amount' => $amount, 'method' => $method])->latest('id')->first();
-            $invoice = $same ?? $this->newInvoice($months, $amount, $method, $key);
+        return Cache::lock('invoice-'.auth()->user()->tenant_id, 30)->block(20, function () use ($months, $amount) {
+            $invoice = Invoice::where(['status' => 'pending', 'months' => $months, 'amount' => $amount])->latest('id')->first()
+                ?? Invoice::create([
+                    'code' => Invoice::newCode(),
+                    'months' => $months,
+                    'amount' => $amount,
+                    'method' => 'manual', // menjadi midtrans saat halaman bayarnya dibuat
+                    // Dibayar sebelum masa aktif habis supaya layanan tidak terputus.
+                    'due_at' => now()->max(auth()->user()->tenant->active_until),
+                    'users' => Invoice::activeUsers(auth()->user()->tenant_id),
+                ]);
             // Pilihan terakhir menggantikan yang lama. Bila yang lama terlanjur dibayar, markPaid tetap menerimanya.
-            Invoice::where('status', 'pending')->whereKeyNot($invoice->id)->update(['status' => 'cancelled']);
+            foreach (Invoice::where('status', 'pending')->whereKeyNot($invoice->id)->get() as $old) {
+                $old->update(['status' => 'cancelled']);
+                if ($old->payment_order && Midtrans::enabled()) {
+                    Midtrans::cancel($old->payment_order);
+                }
+            }
+
+            return $invoice->refresh();
+        });
+    }
+
+    /** Siapkan halaman bayar. Bila Midtrans dimatikan, tagihan disiapkan untuk transfer manual. */
+    public function pay(Invoice $invoice, string $finishUrl): Invoice
+    {
+        if (! Midtrans::enabled()) {
+            abort_if($invoice->status === 'cancelled', 409, 'Tagihan ini sudah diganti. Muat ulang halaman tagihan.');
+            if ($invoice->status === 'pending') {
+                $invoice->update(['method' => 'manual', 'payment_url' => null]);
+                $invoice->confirm_url = $this->confirmUrl($invoice);
+            }
+
+            return $invoice;
+        }
+
+        return Cache::lock("pay-{$invoice->id}", 60)->block(20, function () use ($invoice, $finishUrl) {
+            $invoice->refresh();
+            try {
+                $this->sync($invoice);
+                abort_if($invoice->status === 'cancelled', 409, 'Tagihan ini sudah diganti. Muat ulang halaman tagihan.');
+                if ($invoice->status === 'paid' || ($invoice->payment_url && $invoice->payment_expires_at?->isFuture())) {
+                    return $invoice;
+                }
+                if ($invoice->payment_order) {
+                    Midtrans::cancel($invoice->payment_order);
+                }
+                // order_id tidak boleh dipakai ulang: percobaan kedua dan seterusnya diberi akhiran ~2, ~3, ...
+                $last = $invoice->payment_order ? (int) (explode('~', $invoice->payment_order)[1] ?? 1) : 0;
+                $order = $invoice->code.($last ? '~'.($last + 1) : '');
+                $expires = now()->addHours(Midtrans::HOURS)->subMinutes(10);
+                $invoice->update(['payment_url' => Midtrans::page($order, $invoice, $finishUrl), 'payment_order' => $order, 'payment_expires_at' => $expires, 'method' => 'midtrans']);
+            } catch (ConnectionException|RequestException|\RuntimeException $e) {
+                throw_if($e instanceof HttpExceptionInterface, $e);
+                report($e);
+                abort(502, 'Midtrans tidak merespons. Coba lagi sebentar lagi.');
+            }
 
             return $invoice;
         });
     }
 
-    private function newInvoice(int $months, int $amount, string $method, ?string $key): Invoice
+    /** WhatsApp ke pengelola dengan format konfirmasi yang sudah terisi, atau null bila nomornya belum diatur. */
+    public function confirmUrl(Invoice $invoice): ?string
     {
-        $invoice = Invoice::create([
-            'code' => Invoice::newCode(),
-            'months' => $months,
-            'amount' => $amount,
-            'method' => $method,
-            // Dibayar sebelum masa aktif habis supaya layanan tidak terputus.
-            'due_at' => now()->max(auth()->user()->tenant->active_until),
-            'users' => Invoice::activeUsers(auth()->user()->tenant_id),
+        $number = config('pos.whatsapp');
+        $user = auth()->user();
+        $text = implode("\n", [
+            'KONFIRMASI PEMBAYARAN '.mb_strtoupper(config('pos.brand')),
+            "No. Invoice: {$invoice->code}",
+            "Nama Toko: {$user->tenant->name}",
+            "Email: {$user->email}",
+            "Paket: {$invoice->months} bulan",
+            'Jumlah: Rp'.number_format($invoice->amount, 0, ',', '.'),
+            'Tgl Transfer: ',
+            'Nama Pengirim: ',
+            '(Lampirkan foto bukti transfer)',
         ]);
 
-        if ($key) {
-            $host = config('pos.midtrans.production') ? 'app.midtrans.com' : 'app.sandbox.midtrans.com';
-            $res = Http::withBasicAuth($key, '')->timeout(15)->post("https://{$host}/snap/v1/transactions", [
-                'transaction_details' => ['order_id' => $invoice->code, 'gross_amount' => $invoice->amount],
-                'customer_details' => ['first_name' => auth()->user()->name, 'email' => auth()->user()->email],
-            ]);
-            if ($res->failed()) {
-                $invoice->delete();
-                abort(502, 'Gerbang pembayaran tidak merespons. Coba lagi.');
-            }
-            $invoice->update(['payment_url' => $res->json('redirect_url')]);
-        }
+        return $number ? "https://wa.me/{$number}?text=".rawurlencode($text) : null;
+    }
 
-        return $invoice->refresh();
+    /** Tanyakan status ke Midtrans; berguna saat kabar otomatisnya tidak sampai ke server ini. */
+    public function sync(Invoice $invoice): void
+    {
+        if ($invoice->status === 'paid' || ! $invoice->payment_order || ! Midtrans::enabled()) {
+            return;
+        }
+        if ($data = Midtrans::status($invoice->payment_order)) {
+            $this->apply($invoice, $data);
+        }
+    }
+
+    /** Terapkan status transaksi yang sudah dipastikan berasal dari Midtrans. */
+    public function apply(Invoice $invoice, array $data): void
+    {
+        abort_unless((int) round((float) ($data['gross_amount'] ?? 0)) === $invoice->amount, 422);
+        if (Midtrans::isPaid($data)) {
+            $this->markPaid($invoice->id);
+        } elseif (in_array($data['transaction_status'], ['cancel', 'expire'], true) && ($data['order_id'] ?? null) === $invoice->payment_order) {
+            // Yang berakhir hanya halaman bayarnya; tagihannya tetap ada dan bisa dibayar lagi.
+            $invoice->update(['payment_url' => null]);
+        }
+        $invoice->refresh();
     }
 
     /** Idempoten: invoice yang sama tidak memperpanjang dua kali. */

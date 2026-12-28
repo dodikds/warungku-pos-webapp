@@ -37,6 +37,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::middleware('role:owner')->group(function () {
             Route::get('billing', [BillingController::class, 'index']);
             Route::post('billing', [BillingController::class, 'store']);
+            Route::post('billing/{invoice}/pay', [BillingController::class, 'pay']);
             Route::get('backup', [AccountController::class, 'backup']);
         });
         Route::post('sync/sales', [SaleController::class, 'sync']);

@@ -11,6 +11,13 @@ const load = () => run(async () => {
 });
 onMounted(load);
 
+async function pay(id) {
+    let invoice;
+    if (!(await run(async () => (invoice = await api(`billing/${id}/pay`, { method: 'POST' }))))) return;
+    if (invoice.payment_url && invoice.status === 'pending') location.assign(invoice.payment_url);
+    else load();
+}
+
 async function order() {
     let invoice;
     if (!(await run(async () => (invoice = await api('billing', { method: 'POST', body: { months: months.value } }))))) return;
@@ -36,8 +43,10 @@ async function order() {
                     <tr v-for="i in data.invoices" :key="i.id">
                         <td>{{ i.code }}</td><td>{{ i.months ? `${i.months} bulan` : 'Masa coba' }}</td><td>{{ rp(i.amount) }}</td><td>{{ status[i.status] }}</td>
                         <td>
-                            <a v-if="i.status === 'pending' && i.payment_url" :href="i.payment_url" class="link">Bayar</a>
-                            <span v-else-if="i.status === 'pending'" class="text-xs">Transfer ke {{ data.bank_info }}, cantumkan kode tagihan.</span>
+                            <button v-if="i.status === 'pending' && data.online_payment" class="link" @click="pay(i.id)">Bayar</button>
+                            <span v-else-if="i.status === 'pending'" class="text-xs">Transfer ke {{ data.bank_info }}, cantumkan kode tagihan.
+                                <a v-if="i.confirm_url" :href="i.confirm_url" target="_blank" rel="noopener" class="link">Kirim bukti lewat WhatsApp</a>
+                            </span>
                         </td>
                     </tr>
                 </tbody>

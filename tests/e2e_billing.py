@@ -52,7 +52,8 @@ with ThreadPoolExecutor(4) as pool:
     list(pool.map(lambda m: call('POST', 'billing', {'months': m}, A), [1, 6, 1, 6]))
 check('dibuat bersamaan tetap satu', len(pend()) == 1, pend())
 subprocess.run(['php', 'artisan', 'pos:make-admin', f'b-{run}@x.test'], check=True, capture_output=True)
-check('tagihan lama yang terlanjur dibayar tetap diterima', call('POST', f"admin/invoices/{inv['id']}/confirm", {}, B)[0] == 204)
+check('tagihan yang diganti perlu penegasan', call('POST', f"admin/invoices/{inv['id']}/confirm", {}, B)[0] == 409)
+check('tagihan lama yang terlanjur dibayar tetap diterima', call('POST', f"admin/invoices/{inv['id']}/confirm", {'replaced': True}, B)[0] == 204)
 d2 = call('GET', 'billing', token=A)[1]
 paid = next(i for i in d2['invoices'] if i['id'] == inv['id'])
 check('periode tetap setelah lunas', (paid['status'], paid['period_start'], paid['period_end']) == ('paid', top['period_start'], top['period_end']) and d2['tenant']['active_until'] == paid['period_end'] and paid['paid_at'], d2)

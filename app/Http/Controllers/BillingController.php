@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Invoice;
 use App\Models\User;
 use App\Services\BillingService;
+use App\Services\Midtrans;
 use Illuminate\Http\Request;
 
 class BillingController extends Controller
@@ -13,15 +14,20 @@ class BillingController extends Controller
 
     public function index(Request $request)
     {
-        $tenant = $request->user()->tenant;
+        // Tagihan yang diganti pun ikut ditanyakan, sebab halaman bayarnya masih bisa terbayar.
+        Invoice::whereIn('status', ['pending', 'cancelled'])->whereNotNull('payment_order')->where('payment_expires_at', '>', now()->subDay())
+            ->latest('id')->limit(3)->get()->each(fn (Invoice $i) => rescue(fn () => $this->billing->sync($i)));
+
+        $tenant = $request->user()->tenant()->first();
         $invoices = Invoice::where('status', '!=', 'cancelled')->latest()->latest('id')->limit(50)->get();
         // Periode tagihan yang belum dibayar baru pasti saat lunas; ini perkiraan bila dibayar sekarang.
-        $invoices->where('status', 'pending')->each(fn (Invoice $i) => $i->forceFill($tenant->nextPeriod($i->months)));
+        $invoices->where('status', 'pending')->each(fn (Invoice $i) => $i->forceFill($tenant->nextPeriod($i->months) + ['confirm_url' => $this->billing->confirmUrl($i)]));
 
         return [
             'tenant' => $tenant,
             'active_users' => User::where('tenant_id', $tenant->id)->where('is_active', true)->count(),
             'price_monthly' => config('pos.price_monthly'),
+            'online_payment' => Midtrans::enabled(),
             'bank_info' => config('pos.bank_info'),
             'invoices' => $invoices,
         ];
@@ -31,7 +37,18 @@ class BillingController extends Controller
     {
         $data = $request->validate(['months' => ['required', 'integer', 'in:1,3,6,12']]);
 
-        return response()->json($this->billing->createInvoice((int) $data['months']), 201);
+        return response()->json($this->billing->pay($this->billing->createInvoice((int) $data['months']), $this->finishUrl($request)), 201);
+    }
+
+    /** Alamat halaman bayar untuk tagihan; `payment_url` kosong berarti transfer manual. */
+    public function pay(Request $request, Invoice $invoice)
+    {
+        return $this->billing->pay($invoice, $this->finishUrl($request));
+    }
+
+    private function finishUrl(Request $request): string
+    {
+        return $request->getSchemeAndHttpHost().'/bayar-selesai';
     }
 
     /** Notifikasi Midtrans. Publik, jadi wajib verifikasi signature & nominal. */
@@ -46,15 +63,9 @@ class BillingController extends Controller
         $expected = hash('sha512', $data['order_id'].$data['status_code'].$data['gross_amount'].$key);
         abort_unless($key && hash_equals($expected, $data['signature_key']), 403);
 
-        $invoice = Invoice::where('code', $data['order_id'])->firstOrFail();
-        abort_unless((int) round((float) $data['gross_amount']) === $invoice->amount, 422);
-
-        $status = $data['transaction_status'];
-        if ($status === 'settlement' || ($status === 'capture' && ($data['fraud_status'] ?? '') === 'accept')) {
-            $this->billing->markPaid($invoice->id);
-        } elseif (in_array($status, ['cancel', 'deny', 'expire'], true) && $invoice->status === 'pending') {
-            $invoice->update(['status' => 'cancelled']);
-        }
+        // Akhiran ~2, ~3 menandai percobaan bayar ulang untuk tagihan yang sama.
+        $invoice = Invoice::where('code', explode('~', $data['order_id'])[0])->firstOrFail();
+        $this->billing->apply($invoice, $data);
 
         return ['ok' => true];
     }
@@ -65,12 +76,18 @@ class BillingController extends Controller
     {
         abort_unless($request->user()->is_platform_admin, 403);
 
-        return Invoice::withoutGlobalScope('tenant')->with('tenant:id,name')->latest('id')->paginate(50);
+        return Invoice::withoutGlobalScope('tenant')->with('tenant:id,name,active_until')->where('method', '!=', 'trial')
+            ->when($request->string('q')->trim()->value(), fn ($query, $q) => $query->where(fn ($w) => $w->where('code', 'like', "%$q%")->orWhereHas('tenant', fn ($t) => $t->where('name', 'like', "%$q%"))),
+                // Tagihan yang sudah diganti hanya muncul bila dicari, agar tidak ikut terkonfirmasi.
+                fn ($query) => $query->where('status', '!=', 'cancelled'))
+            ->latest('id')->paginate(50);
     }
 
     public function adminConfirm(Request $request, int $id)
     {
         abort_unless($request->user()->is_platform_admin, 403);
+        $replaced = Invoice::withoutGlobalScope('tenant')->findOrFail($id)->status === 'cancelled';
+        abort_if($replaced && ! $request->boolean('replaced'), 409, 'Tagihan ini sudah diganti dengan tagihan lain. Muat ulang halaman, lalu periksa nomor invoice-nya.');
         $this->billing->markPaid($id);
 
         return response()->noContent();
