@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Product;
+use App\Models\StockMovement;
 use App\Services\StockService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +27,28 @@ class ProductController extends Controller
         }
 
         return $page;
+    }
+
+    /** Rincian satu produk: kategori, penjualan 30 hari, dan perubahan stok terakhir. */
+    public function show(Request $request, Product $product)
+    {
+        $sold = DB::table('sale_items')->join('sales', 'sales.id', '=', 'sale_items.sale_id')
+            ->where('sales.tenant_id', $product->tenant_id)->where('sale_items.product_id', $product->id)
+            ->where('sales.status', '!=', 'void')->where('sales.sold_at', '>=', now()->subDays(30))
+            ->selectRaw('COALESCE(SUM(sale_items.qty), 0) as qty, COALESCE(SUM(sale_items.total), 0) as total')->first();
+        $data = [
+            'category' => Category::find($product->category_id)?->name,
+            'sold_30_days' => ['qty' => (int) $sold->qty, 'total' => (int) $sold->total],
+        ];
+
+        // Kasir tidak boleh melihat harga modal dan mutasi stok.
+        if ($request->user()->role === 'cashier') {
+            return $product->makeHidden('buy_price')->toArray() + $data;
+        }
+
+        return $product->toArray() + $data + [
+            'movements' => StockMovement::where('product_id', $product->id)->latest('id')->limit(3)->get(['id', 'type', 'qty', 'balance', 'created_at']),
+        ];
     }
 
     public function store(Request $request, StockService $stock)

@@ -128,7 +128,7 @@ check('kasir nonaktif kehilangan akses', call('GET', 'products', token=K)[0] == 
 # Profil akun sendiri
 mail = f'k2-{run}@x.test'
 c2 = call('POST', 'users', {'name': 'Kasir2', 'email': mail, 'password': 'rahasia123', 'role': 'cashier'}, A)[1]
-login = lambda pw, dev='web': call('POST', 'login', {'email': mail, 'password': pw, 'device_name': dev})
+login = lambda pw, dev='web': call('POST', 'login', {'email': mail, 'password': pw, 'device_name': dev, 'device_id': f'{dev}-{run}'})
 K1, K2 = login('rahasia123')[1]['token'], login('rahasia123', 'mobile')[1]['token']
 me = {'name': 'Kasir Dua', 'phone': '0812-3456-789', 'email': mail, 'username': f'kasir.{run}'}
 s, r = call('PUT', 'profile', {**me, 'role': 'owner', 'tenant_id': b['tenant']['id'], 'is_platform_admin': True}, K1)

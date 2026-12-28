@@ -14,7 +14,11 @@ class InventoryController extends Controller
 
     public function movements(Request $request)
     {
-        return StockMovement::with('product:id,name')->latest('id')->paginate(50);
+        $request->validate(['product_id' => ['nullable', 'integer']]);
+
+        return StockMovement::with('product:id,name', 'user:id,name')
+            ->when($request->query('product_id'), fn ($q, $id) => $q->where('product_id', $id))
+            ->latest('id')->paginate(50);
     }
 
     /** mode in/out: qty = selisih. mode opname: qty = hasil hitung fisik. */

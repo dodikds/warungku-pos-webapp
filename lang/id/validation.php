@@ -2,6 +2,7 @@
 
 return [
     'required' => ':attribute wajib diisi.',
+    'required_without' => ':attribute wajib diisi.',
     'email' => ':attribute harus berupa email yang valid.',
     'unique' => ':attribute sudah dipakai.',
     'exists' => ':attribute tidak ditemukan.',

@@ -8,6 +8,7 @@ use App\Http\Controllers\MasterController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\RegionController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,9 @@ Route::middleware('throttle:10,1')->group(function () {
     Route::post('register', [AuthController::class, 'register']);
     Route::post('login', [AuthController::class, 'login']);
 });
+// Hitungan batasnya dipisah supaya memilih wilayah tidak menghabiskan jatah daftar & masuk.
+Route::post('register/check', [AuthController::class, 'check'])->middleware('throttle:20,1,register-check');
+Route::get('regions', [RegionController::class, 'index'])->middleware('throttle:120,1,regions');
 Route::post('webhooks/midtrans', [BillingController::class, 'midtrans']);
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -36,12 +40,14 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('backup', [AccountController::class, 'backup']);
         });
         Route::post('sync/sales', [SaleController::class, 'sync']);
+        Route::get('settings/logo', [AccountController::class, 'logo']);
 
         Route::middleware('subscribed')->group(function () {
             // Semua peran
             Route::get('dashboard', [ReportController::class, 'dashboard']);
             Route::get('dashboard/overview', [ReportController::class, 'overview']);
             Route::get('products', [ProductController::class, 'index']);
+            Route::get('products/{product}', [ProductController::class, 'show']);
             Route::get('categories', [MasterController::class, 'index'])->defaults('type', 'categories');
             Route::get('customers', [MasterController::class, 'index'])->defaults('type', 'customers');
             Route::post('customers', [MasterController::class, 'store'])->defaults('type', 'customers');
