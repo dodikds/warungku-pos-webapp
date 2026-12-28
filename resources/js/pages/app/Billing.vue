@@ -34,7 +34,7 @@ async function order() {
             <table class="tbl">
                 <tbody>
                     <tr v-for="i in data.invoices" :key="i.id">
-                        <td>{{ i.code }}</td><td>{{ i.months }} bulan</td><td>{{ rp(i.amount) }}</td><td>{{ status[i.status] }}</td>
+                        <td>{{ i.code }}</td><td>{{ i.months ? `${i.months} bulan` : 'Masa coba' }}</td><td>{{ rp(i.amount) }}</td><td>{{ status[i.status] }}</td>
                         <td>
                             <a v-if="i.status === 'pending' && i.payment_url" :href="i.payment_url" class="link">Bayar</a>
                             <span v-else-if="i.status === 'pending'" class="text-xs">Transfer ke {{ data.bank_info }}, cantumkan kode tagihan.</span>

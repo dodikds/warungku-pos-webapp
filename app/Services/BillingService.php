@@ -4,20 +4,39 @@ namespace App\Services;
 
 use App\Models\Invoice;
 use App\Models\Tenant;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
 
 class BillingService
 {
+    /** Satu toko paling banyak punya satu tagihan yang belum dibayar. */
     public function createInvoice(int $months): Invoice
     {
         $key = config('pos.midtrans.server_key');
+        $amount = config('pos.price_monthly') * $months;
+        $method = $key ? 'midtrans' : 'manual';
+
+        return Cache::lock('invoice-'.auth()->user()->tenant_id, 30)->block(20, function () use ($months, $amount, $method, $key) {
+            $same = Invoice::where(['status' => 'pending', 'months' => $months, 'amount' => $amount, 'method' => $method])->latest('id')->first();
+            $invoice = $same ?? $this->newInvoice($months, $amount, $method, $key);
+            // Pilihan terakhir menggantikan yang lama. Bila yang lama terlanjur dibayar, markPaid tetap menerimanya.
+            Invoice::where('status', 'pending')->whereKeyNot($invoice->id)->update(['status' => 'cancelled']);
+
+            return $invoice;
+        });
+    }
+
+    private function newInvoice(int $months, int $amount, string $method, ?string $key): Invoice
+    {
         $invoice = Invoice::create([
-            'code' => 'INV-'.now()->format('ymd').'-'.Str::upper(Str::random(10)),
+            'code' => Invoice::newCode(),
             'months' => $months,
-            'amount' => config('pos.price_monthly') * $months,
-            'method' => $key ? 'midtrans' : 'manual',
+            'amount' => $amount,
+            'method' => $method,
+            // Dibayar sebelum masa aktif habis supaya layanan tidak terputus.
+            'due_at' => now()->max(auth()->user()->tenant->active_until),
+            'users' => Invoice::activeUsers(auth()->user()->tenant_id),
         ]);
 
         if ($key) {
@@ -45,9 +64,9 @@ class BillingService
                 return;
             }
             $tenant = Tenant::lockForUpdate()->findOrFail($invoice->tenant_id);
-            $from = $tenant->active_until->isFuture() ? $tenant->active_until : now();
-            $tenant->update(['active_until' => $from->copy()->addMonthsNoOverflow($invoice->months), 'is_trial' => false]);
-            $invoice->update(['status' => 'paid', 'paid_at' => now()]);
+            $period = $tenant->nextPeriod($invoice->months);
+            $tenant->update(['active_until' => $period['period_end'], 'is_trial' => false]);
+            $invoice->update(['status' => 'paid', 'paid_at' => now()] + $period);
         });
     }
 }

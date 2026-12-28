@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Invoice;
 use App\Models\LoginHistory;
 use App\Models\Tenant;
 use App\Models\User;
@@ -44,6 +45,7 @@ class AuthController extends Controller
             ]);
             $user->tenant_id = $tenant->id;
             $user->save();
+            Invoice::recordTrial($tenant);
 
             return $user->refresh();
         });

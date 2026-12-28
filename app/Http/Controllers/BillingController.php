@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Invoice;
+use App\Models\User;
 use App\Services\BillingService;
 use Illuminate\Http\Request;
 
@@ -12,11 +13,17 @@ class BillingController extends Controller
 
     public function index(Request $request)
     {
+        $tenant = $request->user()->tenant;
+        $invoices = Invoice::where('status', '!=', 'cancelled')->latest()->latest('id')->limit(50)->get();
+        // Periode tagihan yang belum dibayar baru pasti saat lunas; ini perkiraan bila dibayar sekarang.
+        $invoices->where('status', 'pending')->each(fn (Invoice $i) => $i->forceFill($tenant->nextPeriod($i->months)));
+
         return [
-            'tenant' => $request->user()->tenant,
+            'tenant' => $tenant,
+            'active_users' => User::where('tenant_id', $tenant->id)->where('is_active', true)->count(),
             'price_monthly' => config('pos.price_monthly'),
             'bank_info' => config('pos.bank_info'),
-            'invoices' => Invoice::latest('id')->limit(50)->get(),
+            'invoices' => $invoices,
         ];
     }
 
