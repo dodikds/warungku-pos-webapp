@@ -4,7 +4,7 @@ const el = document.getElementById('app');
 export const config = {
     brand: el?.dataset.brand || 'WarungKu POS',
     price: Number(el?.dataset.price || 20000),
-    trial: Number(el?.dataset.trial || 7),
+    trial: Number(el?.dataset.trial || 3),
 };
 
 const read = () => {
