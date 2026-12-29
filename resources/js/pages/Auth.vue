@@ -1,11 +1,15 @@
 <script setup>
 import { reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { api, run, session, setSession, config } from '../lib';
+import { useRoute, useRouter } from 'vue-router';
+import { api, run, rp, session, setSession, config } from '../lib';
+import Icon from './Icon.vue';
 
 const props = defineProps({ mode: String });
 const router = useRouter();
-const form = reactive({ business_name: '', name: '', email: '', password: '' });
+const form = reactive({ business_name: '', name: '', email: '', password: '', plan_months: null });
+// Paket yang ditekan di halaman depan: /daftar?paket=3
+form.plan_months = config.plans.find((p) => p.months === Number(useRoute().query.paket))?.months ?? null;
+const pickPlan = form.plan_months !== null;
 const busy = ref(false);
 
 async function submit() {
@@ -20,11 +24,15 @@ async function submit() {
 
 <template>
     <main class="mx-auto max-w-sm px-4 py-16">
-        <RouterLink to="/" class="font-extrabold text-emerald-800">{{ config.brand }}</RouterLink>
+        <RouterLink to="/" class="logo" :aria-label="`${config.brand}, ke halaman depan`"><Icon name="store" />{{ config.brand }}</RouterLink>
         <h1 class="my-4 text-2xl font-bold">{{ mode === 'login' ? 'Masuk' : `Coba gratis ${config.trial} hari` }}</h1>
         <form class="card space-y-3" @submit.prevent="submit">
             <p v-if="session.error" class="rounded-lg bg-red-50 p-2 text-sm text-red-700">{{ session.error }}</p>
             <template v-if="mode === 'register'">
+                <label v-if="pickPlan" class="block text-sm font-semibold">Paket setelah masa coba
+                    <select v-model="form.plan_months" class="input mt-1 font-normal"><option v-for="p in config.plans" :key="p.months" :value="p.months">{{ p.months }} bulan — {{ rp(p.price) }}{{ p.discount ? ` (hemat ${p.discount}%)` : '' }}</option></select>
+                    <span class="mt-1 block font-normal text-stone-600">Gratis {{ config.trial }} hari. Belum perlu membayar sekarang.</span>
+                </label>
                 <input v-model="form.business_name" class="input" placeholder="Nama usaha" required>
                 <input v-model="form.name" class="input" placeholder="Nama Anda" required>
             </template>

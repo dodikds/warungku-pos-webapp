@@ -39,7 +39,7 @@ async function logout() {
 <template>
     <div class="app-shell min-h-screen bg-canvas text-ink md:flex">
         <div class="flex items-center justify-between border-b border-line bg-white px-4 py-3 md:hidden print:hidden">
-            <span class="logo"><Icon name="store" />{{ config.brand }}</span>
+            <RouterLink to="/app" class="logo"><Icon name="store" />{{ config.brand }}</RouterLink>
             <button class="icon-btn" aria-label="Buka menu" :aria-expanded="open" @click="open = true"><Icon name="menu" :size="20" /></button>
         </div>
         <div v-if="open" class="fixed inset-0 z-30 bg-black/40 md:hidden" @click="open = false"></div>

@@ -3,11 +3,12 @@ import { onMounted, ref } from 'vue';
 import { api, run, rp, dt, session } from '../../lib';
 
 const data = ref(null);
-const months = ref(1);
+const months = ref(null); // awalnya paket yang dipilih saat mendaftar
 const status = { pending: 'Menunggu pembayaran', paid: 'Lunas', cancelled: 'Batal' };
 const load = () => run(async () => {
     data.value = await api('billing');
     session.tenant = data.value.tenant;
+    if (!months.value) months.value = data.value.plans.find((p) => p.months === data.value.tenant.plan_months)?.months ?? data.value.plans[0].months;
 });
 onMounted(load);
 

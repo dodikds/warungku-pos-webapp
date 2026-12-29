@@ -7,8 +7,10 @@ return [
     'plans' => [1 => 0, 3 => 5, 6 => 10, 12 => 15],
     'trial_days' => (int) env('POS_TRIAL_DAYS', 3),
     'bank_info' => env('POS_BANK_INFO', 'Isi POS_BANK_INFO di .env (nama bank, nomor rekening, atas nama)'),
-    // Nomor WhatsApp penerima bukti transfer, format 62xxx.
+    // Nomor WhatsApp penerima bukti transfer dan pusat bantuan di halaman depan, format 62xxx.
     'whatsapp' => env('POS_WHATSAPP'),
+    // Jumlah pengguna yang ditulis di halaman depan; kosongkan untuk menyembunyikan labelnya.
+    'user_count' => (int) env('POS_USER_COUNT', 0),
     'midtrans' => [
         'enabled' => (bool) env('MIDTRANS_ENABLED', false),
         'server_key' => env('MIDTRANS_SERVER_KEY'),

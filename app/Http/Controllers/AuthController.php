@@ -10,6 +10,7 @@ use App\Services\Regions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -23,6 +24,7 @@ class AuthController extends Controller
             'name' => ['required_without:username', 'nullable', 'string', 'max:150'],
             'village_code' => ['nullable', 'string', 'regex:/^\d{2}\.\d{2}\.\d{2}\.\d{4}$/D'],
             'referral_code' => ['nullable', 'string', 'max:50'],
+            'plan_months' => ['nullable', 'integer', Rule::in(array_keys(config('pos.plans')))],
         ] + $this->deviceRules() + $this->accountRules(), $this->accountMessages());
         $region = isset($data['village_code']) ? Regions::resolve($data['village_code']) : null;
 
@@ -33,6 +35,7 @@ class AuthController extends Controller
                 'region_code' => $data['village_code'] ?? null,
                 'region' => $region,
                 'referral_code' => $data['referral_code'] ?? null,
+                'plan_months' => $data['plan_months'] ?? null,
                 'active_until' => now()->addDays(config('pos.trial_days')),
             ]);
             $user = new User([

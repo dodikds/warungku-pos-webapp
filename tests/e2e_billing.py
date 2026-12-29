@@ -60,4 +60,8 @@ d2 = call('GET', 'billing', token=A)[1]
 paid = next(i for i in d2['invoices'] if i['id'] == inv['id'])
 check('periode tetap setelah lunas', (paid['status'], paid['period_start'], paid['period_end']) == ('paid', top['period_start'], top['period_end']) and d2['tenant']['active_until'] == paid['period_end'] and paid['paid_at'], d2)
 check('toko lain tidak melihat', [i['method'] for i in call('GET', 'billing', token=B)[1]['invoices']] == ['trial'])
+reg = lambda n, m: call('POST', 'register', {'business_name': n, 'name': n, 'email': f'{n}-{run}@x.test', 'password': 'rahasia123', 'plan_months': m})
+s, c = reg('c', 6)
+check('paket pilihan saat daftar tersimpan, belum ada tagihan', s == 201 and call('GET', 'billing', token=c['token'])[1]['tenant']['plan_months'] == 6 and len(call('GET', 'billing', token=c['token'])[1]['invoices']) == 1, c)
+check('paket yang tidak ada ditolak saat daftar', reg('d', 5)[0] == 422)
 print('\nSEMUA LULUS')
