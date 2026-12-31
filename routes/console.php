@@ -20,3 +20,8 @@ Artisan::command('pos:reset-password {email}', function (string $email) {
     $user->tokens()->delete();
     $this->info('Kata sandi diganti.');
 })->purpose('Atur ulang kata sandi pengguna');
+
+Artisan::command('pos:verify-email {email}', function (string $email) {
+    User::where('email', $email)->firstOrFail()->markEmailAsVerified();
+    $this->info("$email ditandai terverifikasi.");
+})->purpose('Verifikasi email pengguna secara manual');

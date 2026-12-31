@@ -53,6 +53,8 @@ class AuthController extends Controller
             return $user->refresh();
         });
 
+        $this->sendVerification($user);
+
         return response()->json($this->session($user, $request), 201);
     }
 
@@ -77,6 +79,16 @@ class AuthController extends Controller
         return $this->session($user, $request);
     }
 
+    public function resend(Request $request)
+    {
+        $user = $request->user();
+        if (! $user->hasVerifiedEmail() && ! $this->sendVerification($user)) {
+            return response()->json(['message' => 'Email gagal dikirim. Coba lagi nanti.'], 503);
+        }
+
+        return response()->noContent();
+    }
+
     public function me(Request $request)
     {
         // Sesi ponsel dari versi aplikasi sebelum device_id ada: catat perangkatnya sekarang.
@@ -94,6 +106,20 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return response()->noContent();
+    }
+
+    /** Gangguan server email tidak boleh menggagalkan pendaftaran. */
+    private function sendVerification(User $user): bool
+    {
+        try {
+            $user->sendEmailVerificationNotification();
+
+            return true;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
     }
 
     /** Aplikasi ponsel wajib menyebut perangkatnya; website tidak. */

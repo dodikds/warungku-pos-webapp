@@ -3,7 +3,7 @@
 Pakai: python3 tests/e2e.py http://127.0.0.1:8000 http://127.0.0.1:8001
 Server pertama: MIDTRANS_SERVER_KEY kosong. Server kedua: MIDTRANS_SERVER_KEY=test-server-key (uji webhook).
 Butuh: php artisan di folder saat ini (untuk menjadikan admin & memundurkan masa aktif)."""
-import hashlib, json, subprocess, sys, time, uuid, urllib.request, urllib.error
+import hashlib, json, re, subprocess, sys, time, uuid, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 
 BASE = sys.argv[1].rstrip('/') + '/api/'
@@ -56,6 +56,30 @@ def register(n):
 
 a, b = register('a'), register('b')
 A, B = a['token'], b['token']
+
+
+def link(email):
+    log = open('storage/logs/laravel.log', encoding='utf-8', errors='ignore').read()
+    part = log[log.rindex('To: ' + email):].replace('=\r\n', '').replace('=\n', '').replace('=3D', '=')
+    return re.search(r'https?://[^\s"<>)\]]+/email/verify/[^\s"<>)\]]+', part).group(0).replace('&amp;', '&')
+
+
+def visit(url):
+    path = url[url.index('/email/verify/'):]
+    try:
+        with urllib.request.urlopen(BASE[:-5] + path) as r:
+            return r.status
+    except urllib.error.HTTPError as e:
+        return e.code
+
+
+check('belum verifikasi: ditolak', not a['user']['email_verified'] and call('GET', 'products', token=A)[0] == 403)
+check('belum verifikasi: sinkron ditolak', call('POST', 'sync/sales', {'sales': []}, A)[0] == 403)
+url_a = link(a['user']['email'])
+check('tautan palsu ditolak', visit(url_a[:-4] + '0000') == 403 and call('GET', 'products', token=A)[0] == 403)
+check('kirim ulang email', call('POST', 'email/resend', {}, A)[0] == 204)
+check('tautan sah', visit(url_a) == 200 and visit(link(b['user']['email'])) == 200)
+check('sesudah verifikasi bisa masuk', call('GET', 'me', token=A)[1]['user']['email_verified'] and call('GET', 'products', token=A)[0] == 200)
 check('masa coba aktif, harga 20000', a['tenant']['is_active'] and a['price_monthly'] == 20000)
 
 _, cat = call('POST', 'categories', {'name': 'Minum'}, A)

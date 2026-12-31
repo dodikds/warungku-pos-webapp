@@ -6,6 +6,8 @@ return [
     // Diskon paket langganan dalam persen: lama bulan => potongan.
     'plans' => [1 => 0, 3 => 5, 6 => 10, 12 => 15],
     'trial_days' => (int) env('POS_TRIAL_DAYS', 3),
+    // Pendaftar baru harus membuka tautan di emailnya sebelum bisa masuk. Butuh MAIL_* dan APP_URL yang benar.
+    'verify_email' => (bool) env('POS_VERIFY_EMAIL', true),
     'bank_info' => env('POS_BANK_INFO', 'Isi POS_BANK_INFO di .env (nama bank, nomor rekening, atas nama)'),
     // Nomor WhatsApp penerima bukti transfer dan pusat bantuan di halaman depan, format 62xxx.
     'whatsapp' => env('POS_WHATSAPP'),

@@ -27,7 +27,9 @@ def check(label, cond, extra=''):
 
 
 def owner(n):
-    return call('POST', 'register', {'business_name': n, 'name': n, 'email': f'{n}-{run}@x.test', 'password': 'rahasia123'})[1]['token']
+    d = call('POST', 'register', {'business_name': n, 'name': n, 'email': f'{n}-{run}@x.test', 'password': 'rahasia123'})[1]
+    subprocess.run(['php', 'artisan', 'pos:verify-email', d['user']['email']], check=True, stdout=subprocess.DEVNULL)
+    return d['token']
 
 
 date = lambda s: datetime.fromisoformat(s.replace('Z', '+00:00'))
@@ -62,6 +64,7 @@ check('periode tetap setelah lunas', (paid['status'], paid['period_start'], paid
 check('toko lain tidak melihat', [i['method'] for i in call('GET', 'billing', token=B)[1]['invoices']] == ['trial'])
 reg = lambda n, m: call('POST', 'register', {'business_name': n, 'name': n, 'email': f'{n}-{run}@x.test', 'password': 'rahasia123', 'plan_months': m})
 s, c = reg('c', 6)
+subprocess.run(['php', 'artisan', 'pos:verify-email', c['user']['email']], check=True, stdout=subprocess.DEVNULL)
 check('paket pilihan saat daftar tersimpan, belum ada tagihan', s == 201 and call('GET', 'billing', token=c['token'])[1]['tenant']['plan_months'] == 6 and len(call('GET', 'billing', token=c['token'])[1]['invoices']) == 1, c)
 check('paket yang tidak ada ditolak saat daftar', reg('d', 5)[0] == 422)
 print('\nSEMUA LULUS')

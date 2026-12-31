@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Uji rincian produk terhadap server yang sedang jalan (database uji, bukan produksi).
-Pakai: python3 tests/e2e_product.py http://127.0.0.1:8000"""
-import json, sys, uuid, urllib.request, urllib.error
+Pakai: DB_DATABASE=<database uji> python3 tests/e2e_product.py http://127.0.0.1:8000"""
+import json, subprocess, sys, uuid, urllib.request, urllib.error
 
 BASE = sys.argv[1].rstrip('/') + '/api/'
 run = uuid.uuid4().hex[:8]
@@ -25,7 +25,9 @@ def check(label, cond, extra=''):
 
 
 def owner(n):
-    return call('POST', 'register', {'business_name': n, 'name': n, 'email': f'{n}-{run}@x.test', 'password': 'rahasia123'})[1]['token']
+    d = call('POST', 'register', {'business_name': n, 'name': n, 'email': f'{n}-{run}@x.test', 'password': 'rahasia123'})[1]
+    subprocess.run(['php', 'artisan', 'pos:verify-email', d['user']['email']], check=True, stdout=subprocess.DEVNULL)
+    return d['token']
 
 
 A, B = owner('a'), owner('b')

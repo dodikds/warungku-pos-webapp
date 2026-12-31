@@ -6,9 +6,10 @@ import Icon from './Icon.vue';
 
 const props = defineProps({ mode: String });
 const router = useRouter();
+const route = useRoute();
 const form = reactive({ business_name: '', name: '', email: '', password: '', plan_months: null });
 // Paket yang ditekan di halaman depan: /daftar?paket=3
-form.plan_months = config.plans.find((p) => p.months === Number(useRoute().query.paket))?.months ?? null;
+form.plan_months = config.plans.find((p) => p.months === Number(route.query.paket))?.months ?? null;
 const pickPlan = form.plan_months !== null;
 const busy = ref(false);
 
@@ -27,6 +28,7 @@ async function submit() {
         <RouterLink to="/" class="logo" :aria-label="`${config.brand}, ke halaman depan`"><Icon name="store" />{{ config.brand }}</RouterLink>
         <h1 class="my-4 text-2xl font-bold">{{ mode === 'login' ? 'Masuk' : `Coba gratis ${config.trial} hari` }}</h1>
         <form class="card space-y-3" @submit.prevent="submit">
+            <p v-if="route.query.terverifikasi" class="rounded-lg bg-emerald-50 p-2 text-sm text-emerald-800">Email sudah diverifikasi. Silakan masuk.</p>
             <p v-if="session.error" class="rounded-lg bg-red-50 p-2 text-sm text-red-700">{{ session.error }}</p>
             <template v-if="mode === 'register'">
                 <label v-if="pickPlan" class="block text-sm font-semibold">Paket setelah masa coba

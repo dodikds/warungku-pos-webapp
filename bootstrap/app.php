@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureEmailVerified;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureSubscribed;
 use App\Http\Middleware\EnsureTenantUser;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant' => EnsureTenantUser::class,
             'subscribed' => EnsureSubscribed::class,
             'role' => EnsureRole::class,
+            'verified.api' => EnsureEmailVerified::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -47,6 +47,7 @@ Http::fake(function ($request) use (&$gateway) {
 $tenant = Tenant::create(['name' => 'uji', 'active_until' => now()->addDays(3)]);
 $user = new User(['name' => 'uji', 'email' => uniqid().'@x.test', 'password' => 'rahasia123', 'role' => 'owner']);
 $user->tenant_id = $tenant->id;
+$user->email_verified_at = now();
 $user->save();
 $token = $user->createToken('web')->plainTextToken;
 

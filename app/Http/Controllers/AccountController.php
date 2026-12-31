@@ -37,6 +37,7 @@ class AccountController extends Controller
         ]);
         $user = new User($data);
         $user->tenant_id = $request->user()->tenant_id;
+        $user->email_verified_at = now();
         $user->save();
 
         return response()->json($user->only('id', 'name', 'email', 'role'), 201);

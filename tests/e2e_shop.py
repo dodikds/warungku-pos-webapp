@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Uji Ubah Toko terhadap server yang sedang jalan (database uji, bukan produksi). Butuh internet untuk data wilayah.
-Pakai: python3 tests/e2e_shop.py http://127.0.0.1:8000"""
-import base64, json, sys, uuid, urllib.request, urllib.error
+Pakai: DB_DATABASE=<database uji> python3 tests/e2e_shop.py http://127.0.0.1:8000"""
+import base64, json, subprocess, sys, uuid, urllib.request, urllib.error
 
 BASE = sys.argv[1].rstrip('/') + '/api/'
 run = uuid.uuid4().hex[:8]
@@ -26,7 +26,9 @@ def check(label, cond, extra=''):
 
 
 def owner(n):
-    return call('POST', 'register', {'business_name': 'Toko ' + n, 'name': n, 'email': f'{n}-{run}@x.test', 'password': 'rahasia123'})[1]
+    d = call('POST', 'register', {'business_name': 'Toko ' + n, 'name': n, 'email': f'{n}-{run}@x.test', 'password': 'rahasia123'})[1]
+    subprocess.run(['php', 'artisan', 'pos:verify-email', d['user']['email']], check=True, stdout=subprocess.DEVNULL)
+    return d
 
 
 a, b = owner('a'), owner('b')

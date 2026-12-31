@@ -2,19 +2,21 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasApiTokens;
+    use HasApiTokens, Notifiable;
 
     // is_platform_admin & tenant_id sengaja tidak fillable.
     protected $fillable = ['name', 'email', 'phone', 'username', 'password', 'role', 'is_active'];
 
     protected $hidden = ['password', 'remember_token'];
 
-    protected $casts = ['password' => 'hashed', 'password_changed_at' => 'datetime', 'is_active' => 'boolean', 'is_platform_admin' => 'boolean'];
+    protected $casts = ['email_verified_at' => 'datetime', 'password' => 'hashed', 'password_changed_at' => 'datetime', 'is_active' => 'boolean', 'is_platform_admin' => 'boolean'];
 
     protected static function booted(): void
     {
@@ -40,7 +42,7 @@ class User extends Authenticatable
     public function profile(): array
     {
         return [
-            'user' => $this->only('id', 'name', 'email', 'phone', 'username', 'role', 'is_platform_admin', 'password_changed_at'),
+            'user' => $this->only('id', 'name', 'email', 'phone', 'username', 'role', 'is_platform_admin', 'password_changed_at') + ['email_verified' => $this->hasVerifiedEmail()],
             'tenant' => $this->tenant,
             'price_monthly' => config('pos.price_monthly'),
         ];

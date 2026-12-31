@@ -4,6 +4,7 @@ import { api, session, setSession, config } from './lib';
 import Landing from './pages/Landing.vue';
 import Auth from './pages/Auth.vue';
 import Layout from './pages/Layout.vue';
+import Verify from './pages/Verify.vue';
 
 const page = (name) => pages[`./pages/app/${name}.vue`];
 const pages = import.meta.glob('./pages/app/*.vue');
@@ -16,6 +17,7 @@ const router = createRouter({
         { path: '/', component: Landing },
         { path: '/masuk', component: Auth, props: { mode: 'login' } },
         { path: '/daftar', component: Auth, props: { mode: 'register' } },
+        { path: '/verifikasi', component: Verify, meta: { auth: true, unverified: true } },
         {
             path: '/app',
             component: Layout,
@@ -54,6 +56,8 @@ router.beforeEach(async (to) => {
             return '/masuk';
         }
     }
+    if (!session.user.email_verified && !to.meta.unverified) return '/verifikasi';
+    if (session.user.email_verified && to.meta.unverified) return '/app';
     if (to.meta.roles && !to.meta.roles.includes(session.user.role)) return '/app';
     return true;
 });

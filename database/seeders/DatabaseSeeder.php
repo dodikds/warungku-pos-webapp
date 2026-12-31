@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
         $tenant = Tenant::create(['name' => 'Toko Demo', 'active_until' => now()->addDays(config('pos.trial_days'))]);
         $user = new User(['name' => 'Pemilik Demo', 'email' => 'demo@example.com', 'password' => 'password123', 'role' => 'owner']);
         $user->tenant_id = $tenant->id;
+        $user->email_verified_at = now();
         $user->save();
         auth()->setUser($user);
 

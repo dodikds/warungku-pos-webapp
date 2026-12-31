@@ -32,7 +32,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('admin/invoices', [BillingController::class, 'adminInvoices']);
     Route::post('admin/invoices/{id}/confirm', [BillingController::class, 'adminConfirm']);
 
-    Route::middleware('tenant')->group(function () {
+    Route::post('email/resend', [AuthController::class, 'resend'])->middleware('throttle:3,1');
+
+    Route::middleware(['tenant', 'verified.api'])->group(function () {
         // Tagihan & sinkronisasi tetap bisa diakses saat langganan habis.
         Route::middleware('role:owner')->group(function () {
             Route::get('billing', [BillingController::class, 'index']);

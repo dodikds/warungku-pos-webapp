@@ -41,6 +41,7 @@ export async function api(path, { method = 'GET', body } = {}) {
             setSession(null);
             location.assign('/masuk');
         }
+        if (data?.code === 'email_unverified') location.assign('/verifikasi');
         const first = data?.errors ? Object.values(data.errors)[0][0] : null;
         throw new Error(first || data?.message || 'Terjadi kesalahan.');
     }
