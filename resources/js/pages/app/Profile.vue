@@ -17,6 +17,7 @@ const own = () => ({ name: user.value.name, phone: user.value.phone ?? '', email
 const form = reactive(own());
 const blank = () => ({ current_password: '', password: '', password_confirmation: '' });
 const secret = reactive(blank());
+const removal = reactive({ current_password: '' });
 
 onMounted(() => run(async () => (logins.value = await api('profile/logins'))));
 
@@ -31,6 +32,16 @@ async function savePassword() {
     const ok = await run(async () => setSession(await api('profile/password', { method: 'PUT', body: secret })), 'Kata sandi diganti. Perangkat lain harus masuk ulang.');
     if (ok) Object.assign(secret, blank());
     busy.value = false;
+}
+async function removeAccount() {
+    if (!confirm('Hapus akun ini? Akun tidak bisa dipulihkan dan Anda akan keluar dari aplikasi.')) return;
+    busy.value = true;
+    const ok = await run(() => api('profile', { method: 'DELETE', body: removal }), 'Akun dihapus.');
+    busy.value = false;
+    if (ok) {
+        setSession(null);
+        location.assign('/masuk');
+    }
 }
 function show(name) {
     session.error = session.notice = '';
@@ -105,6 +116,12 @@ const safety = computed(() => {
                     <button class="save" :disabled="busy">Ganti Kata Sandi</button>
                 </form>
 
+                <form v-else-if="tab === 'delete'" class="space-y-4" @submit.prevent="removeAccount">
+                    <p class="text-sm text-sub">Akun <strong class="text-ink">{{ user.email }}</strong> akan dinonaktifkan dan tidak bisa masuk lagi. Data diri akun ini dihapus, sedangkan riwayat penjualan toko tetap tersimpan. Tindakan ini tidak bisa dibatalkan.</p>
+                    <label class="field">Kata sandi sekarang<input v-model="removal.current_password" type="password" class="input" autocomplete="current-password" required></label>
+                    <button class="w-full cursor-pointer rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-rose-700 disabled:opacity-50" :disabled="busy">Hapus Akun Saya</button>
+                </form>
+
                 <template v-else>
                     <ul class="divide-y divide-line">
                         <li v-for="l in logins ?? []" :key="l.id" class="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 text-sm">
@@ -137,7 +154,7 @@ const safety = computed(() => {
             </div>
             <div class="flex flex-wrap gap-2 border-t border-line p-6 pt-4">
                 <button class="cursor-pointer rounded-xl border border-brand bg-white px-5 py-3 text-sm font-semibold text-brand hover:bg-tint" @click="show('logins')">Riwayat Masuk</button>
-                <button class="flex-1 cursor-not-allowed rounded-xl border border-rose-300 bg-white px-5 py-3 text-sm font-semibold whitespace-nowrap text-rose-700 opacity-60" disabled title="Belum tersedia">Hapus Akun</button>
+                <button class="flex-1 cursor-pointer rounded-xl border border-rose-300 bg-white px-5 py-3 text-sm font-semibold whitespace-nowrap text-rose-700 hover:bg-rose-50" @click="show('delete')">Hapus Akun</button>
             </div>
         </aside>
     </div>

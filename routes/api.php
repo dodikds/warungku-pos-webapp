@@ -28,6 +28,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Milik akun sendiri, jadi tetap bisa dipakai saat langganan habis.
     Route::put('profile', [ProfileController::class, 'update']);
     Route::put('profile/password', [ProfileController::class, 'password'])->middleware('throttle:10,1');
+    Route::delete('profile', [ProfileController::class, 'destroy']);
     Route::get('profile/logins', [ProfileController::class, 'logins']);
     Route::get('admin/invoices', [BillingController::class, 'adminInvoices']);
     Route::post('admin/invoices/{id}/confirm', [BillingController::class, 'adminConfirm']);

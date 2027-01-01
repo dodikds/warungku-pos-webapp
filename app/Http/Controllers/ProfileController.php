@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -48,6 +49,33 @@ class ProfileController extends Controller
         });
 
         return $user->profile();
+    }
+
+    /** Menonaktifkan akun sendiri. Riwayat penjualan tetap utuh, tetapi data diri dihapus. */
+    public function destroy(Request $request)
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+        ]);
+        $user = $request->user();
+        if (! Hash::check($data['current_password'], $user->password)) {
+            throw ValidationException::withMessages(['current_password' => 'Kata sandi sekarang salah.']);
+        }
+
+        DB::transaction(function () use ($user) {
+            $user->tokens()->delete();
+            $user->logins()->delete();
+            $user->forceFill([
+                'name' => 'Akun dihapus',
+                'email' => 'deleted-'.$user->id.'-'.Str::lower(Str::random(10)).'@deleted.invalid',
+                'phone' => null,
+                'username' => null,
+                'password' => Str::random(40),
+                'is_active' => false,
+            ])->save();
+        });
+
+        return response()->noContent();
     }
 
     public function logins(Request $request)
