@@ -13,7 +13,7 @@ const copied = ref(false);
 const logins = ref(null);
 
 const user = computed(() => session.user);
-const own = () => ({ name: user.value.name, phone: user.value.phone ?? '', email: user.value.email, username: user.value.username ?? '' });
+const own = () => ({ name: user.value.name, phone: user.value.phone ?? '' });
 const form = reactive(own());
 const blank = () => ({ current_password: '', password: '', password_confirmation: '' });
 const secret = reactive(blank());
@@ -102,8 +102,8 @@ const safety = computed(() => {
                 <form v-if="tab === 'data'" class="space-y-4" @submit.prevent="save">
                     <label class="field">Nama<input v-model="form.name" class="input" maxlength="150" autocomplete="name" required></label>
                     <label class="field">No. Telepon<input v-model="form.phone" type="tel" class="input" maxlength="30" autocomplete="tel"></label>
-                    <label class="field">Email<input v-model="form.email" type="email" class="input" maxlength="190" autocomplete="email" required></label>
-                    <label class="field">Username<input v-model="form.username" class="input" minlength="3" maxlength="50" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+                    <label class="field">Email<input :value="user.email" type="email" class="input cursor-not-allowed bg-canvas! text-sub" readonly aria-describedby="email-note"></label>
+                    <p id="email-note" class="-mt-2 text-[13px] text-sub">Email tidak bisa diubah.</p>
                     <button class="save" :disabled="busy">Simpan Perubahan</button>
                 </form>
 

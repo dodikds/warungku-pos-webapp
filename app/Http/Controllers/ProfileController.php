@@ -18,9 +18,11 @@ class ProfileController extends Controller
         $user->update($request->validate([
             'name' => ['required', 'string', 'max:150'],
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9][0-9 ()-]{5,}$/'],
-            'email' => ['required', 'email', 'max:190', Rule::unique('users')->ignore($user->id)],
+            // Email tidak bisa diganti. Aplikasi ponsel masih mengirimnya, jadi nilai yang sama tetap diterima.
+            'email' => ['sometimes', Rule::in([$user->email])],
             'username' => ['nullable', 'string', 'min:3', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/', Rule::unique('users')->ignore($user->id)],
         ], [
+            'email.in' => 'Email tidak bisa diubah.',
             'phone.regex' => 'Nomor telepon tidak valid.',
             'username.regex' => 'Username hanya boleh berisi huruf, angka, titik, garis bawah, dan tanda hubung.',
         ]));

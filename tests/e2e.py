@@ -159,7 +159,7 @@ s, r = call('PUT', 'profile', {**me, 'role': 'owner', 'tenant_id': b['tenant']['
 check('profil: data diri tersimpan', s == 200 and all(r['user'][k] == v for k, v in me.items()), r)
 check('profil: peran & toko tidak bisa diubah sendiri', r['user']['role'] == 'cashier' and r['tenant']['id'] == a['tenant']['id'] and not r['user']['is_platform_admin'], r)
 check('profil: username ganda ditolak', call('PUT', 'profile', {'name': 'b', 'email': b['user']['email'], 'username': me['username'].upper()}, B)[0] == 422)
-check('profil: email ganda ditolak', call('PUT', 'profile', {**me, 'email': b['user']['email']}, K1)[0] == 422)
+check('profil: email tidak bisa diubah', call('PUT', 'profile', {**me, 'email': f'baru-{run}@x.test'}, K1)[0] == 422)
 check('profil: telepon & username ngawur ditolak', call('PUT', 'profile', {**me, 'phone': 'abc'}, K1)[0] == 422 and call('PUT', 'profile', {**me, 'username': 'a b'}, K1)[0] == 422)
 s, r = call('GET', 'profile/logins', token=K1)
 check('profil: riwayat hanya milik sendiri', s == 200 and len(r) == 2 and r[0]['device'] == 'Aplikasi ponsel' and 'user_agent' not in r[0], r)
