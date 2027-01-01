@@ -53,9 +53,9 @@ class AuthController extends Controller
             return $user->refresh();
         });
 
-        $this->sendVerification($user);
+        $sent = $this->sendVerification($user);
 
-        return response()->json($this->session($user, $request), 201);
+        return response()->json($this->session($user, $request) + ['verification_sent' => $sent], 201);
     }
 
     /** Periksa data akun sebelum lanjut ke langkah berikutnya, tanpa membuat akun. */

@@ -16,8 +16,11 @@ const busy = ref(false);
 async function submit() {
     busy.value = true;
     await run(async () => {
-        setSession(await api(props.mode === 'login' ? 'login' : 'register', { method: 'POST', body: form }));
-        router.push('/app');
+        const data = await api(props.mode === 'login' ? 'login' : 'register', { method: 'POST', body: form });
+        setSession(data);
+        await router.push('/app');
+        // Setelah pindah halaman, sebab perpindahan menghapus pesan galat.
+        if (data.verification_sent === false) session.error = 'Akun sudah dibuat, tetapi email verifikasi gagal dikirim. Tekan "Kirim ulang email".';
     });
     busy.value = false;
 }

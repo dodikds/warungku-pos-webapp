@@ -25,7 +25,7 @@ async function logout() {
     <main class="mx-auto max-w-sm px-4 py-16">
         <h1 class="title">Cek email Anda</h1>
         <div class="card space-y-3">
-            <p class="text-sm">Kami mengirim tautan verifikasi ke <strong>{{ session.user?.email }}</strong>. Periksa juga folder spam.</p>
+            <p class="text-sm">Buka tautan verifikasi yang dikirim ke <strong>{{ session.user?.email }}</strong>. Periksa juga folder spam.</p>
             <p v-if="session.error" class="rounded-lg bg-red-50 p-2 text-sm text-red-700">{{ session.error }}</p>
             <p v-if="session.notice" class="rounded-lg bg-emerald-50 p-2 text-sm text-emerald-800">{{ session.notice }}</p>
             <button class="btn w-full" @click="check">Saya sudah verifikasi</button>
