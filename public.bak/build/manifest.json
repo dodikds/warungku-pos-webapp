@@ -1,0 +1,212 @@
+{
+  "_overview-CKQucd5k.js": {
+    "file": "assets/overview-CKQucd5k.js",
+    "name": "overview"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-BLlAWkOc.css",
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "name": "app",
+    "names": [
+      "app.css"
+    ]
+  },
+  "resources/fonts/Figtree.ttf": {
+    "file": "assets/Figtree-nnuniQY3.ttf",
+    "src": "resources/fonts/Figtree.ttf"
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-BfF6CeTW.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "resources/js/pages/app/Admin.vue",
+      "resources/js/pages/app/Bars.vue",
+      "resources/js/pages/app/Billing.vue",
+      "resources/js/pages/app/Dashboard.vue",
+      "resources/js/pages/app/Master.vue",
+      "resources/js/pages/app/Pos.vue",
+      "resources/js/pages/app/ProductPicker.vue",
+      "resources/js/pages/app/Products.vue",
+      "resources/js/pages/app/Profile.vue",
+      "resources/js/pages/app/Purchases.vue",
+      "resources/js/pages/app/Receipt.vue",
+      "resources/js/pages/app/Reports.vue",
+      "resources/js/pages/app/Sales.vue",
+      "resources/js/pages/app/SalesChart.vue",
+      "resources/js/pages/app/Settings.vue",
+      "resources/js/pages/app/Stock.vue",
+      "resources/js/pages/app/Users.vue"
+    ]
+  },
+  "resources/js/pages/app/Admin.vue": {
+    "file": "assets/Admin-Cvwr5b94.js",
+    "name": "Admin",
+    "src": "resources/js/pages/app/Admin.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "resources/js/pages/app/Bars.vue": {
+    "file": "assets/Bars-8qy_5s5B.js",
+    "name": "Bars",
+    "src": "resources/js/pages/app/Bars.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_overview-CKQucd5k.js"
+    ]
+  },
+  "resources/js/pages/app/Billing.vue": {
+    "file": "assets/Billing-qoONFOYJ.js",
+    "name": "Billing",
+    "src": "resources/js/pages/app/Billing.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "resources/js/pages/app/Dashboard.vue": {
+    "file": "assets/Dashboard-S9gQ2inv.js",
+    "name": "Dashboard",
+    "src": "resources/js/pages/app/Dashboard.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_overview-CKQucd5k.js",
+      "resources/js/pages/app/SalesChart.vue",
+      "resources/js/pages/app/Bars.vue"
+    ],
+    "css": [
+      "assets/Dashboard-B33PH4m_.css"
+    ]
+  },
+  "resources/js/pages/app/Master.vue": {
+    "file": "assets/Master-BkKSGd-q.js",
+    "name": "Master",
+    "src": "resources/js/pages/app/Master.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "resources/js/pages/app/Pos.vue": {
+    "file": "assets/Pos-BBoqi5BR.js",
+    "name": "Pos",
+    "src": "resources/js/pages/app/Pos.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "resources/js/pages/app/Receipt.vue"
+    ]
+  },
+  "resources/js/pages/app/ProductPicker.vue": {
+    "file": "assets/ProductPicker-Cu1TIh9G.js",
+    "name": "ProductPicker",
+    "src": "resources/js/pages/app/ProductPicker.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "resources/js/pages/app/Products.vue": {
+    "file": "assets/Products-DE_tGUMt.js",
+    "name": "Products",
+    "src": "resources/js/pages/app/Products.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "resources/js/pages/app/Profile.vue": {
+    "file": "assets/Profile-DG4iVen2.js",
+    "name": "Profile",
+    "src": "resources/js/pages/app/Profile.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ],
+    "css": [
+      "assets/Profile-Bn-tMVNt.css"
+    ]
+  },
+  "resources/js/pages/app/Purchases.vue": {
+    "file": "assets/Purchases-DLXjUFyg.js",
+    "name": "Purchases",
+    "src": "resources/js/pages/app/Purchases.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "resources/js/pages/app/ProductPicker.vue"
+    ]
+  },
+  "resources/js/pages/app/Receipt.vue": {
+    "file": "assets/Receipt-RPNYa1SQ.js",
+    "name": "Receipt",
+    "src": "resources/js/pages/app/Receipt.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "resources/js/pages/app/Reports.vue": {
+    "file": "assets/Reports-BeJP_oAO.js",
+    "name": "Reports",
+    "src": "resources/js/pages/app/Reports.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "resources/js/pages/app/Sales.vue": {
+    "file": "assets/Sales-DdjIbAZZ.js",
+    "name": "Sales",
+    "src": "resources/js/pages/app/Sales.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "resources/js/pages/app/Receipt.vue"
+    ]
+  },
+  "resources/js/pages/app/SalesChart.vue": {
+    "file": "assets/SalesChart-Vc0EjRRG.js",
+    "name": "SalesChart",
+    "src": "resources/js/pages/app/SalesChart.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_overview-CKQucd5k.js"
+    ]
+  },
+  "resources/js/pages/app/Settings.vue": {
+    "file": "assets/Settings-jLaLfQZk.js",
+    "name": "Settings",
+    "src": "resources/js/pages/app/Settings.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "resources/js/pages/app/Stock.vue": {
+    "file": "assets/Stock-C4DvtYa4.js",
+    "name": "Stock",
+    "src": "resources/js/pages/app/Stock.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "resources/js/pages/app/ProductPicker.vue"
+    ]
+  },
+  "resources/js/pages/app/Users.vue": {
+    "file": "assets/Users-CbM0pKSm.js",
+    "name": "Users",
+    "src": "resources/js/pages/app/Users.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  }
+}
