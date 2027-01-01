@@ -38,7 +38,7 @@ check('wilayah: parent tak ada = kosong', call('GET', 'regions?parent=99')[1] ==
 
 acc = {'email': f'r-{run}@x.test', 'username': f'r_{run}', 'phone': '081234567890', 'password': 'rahasia123'}
 check('periksa: data baru boleh', call('POST', 'register/check', acc)[0] == 204)
-for field, bad in (('email', 'salah'), ('username', 'ada spasi'), ('phone', '0812-345'), ('password', 'pendek')):
+for field, bad in (('email', 'salah'), ('username', 'ada spasi'), ('phone', '0812-345'), ('phone', '6281234567890'), ('password', 'pendek')):
     s, d = call('POST', 'register/check', {**acc, field: bad})
     check(f'periksa: {field} salah ditolak', s == 422 and list(d['errors']) == [field], d)
 s, d = call('POST', 'register', {**acc, 'village_code': '99.99.99.9999'})

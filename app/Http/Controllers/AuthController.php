@@ -133,7 +133,7 @@ class AuthController extends Controller
         return [
             'email' => ['required', 'email', 'max:190', 'unique:users'],
             'username' => ['nullable', 'string', 'min:3', 'max:50', 'regex:/^[A-Za-z0-9_-]+$/D', 'unique:users'],
-            'phone' => ['nullable', 'string', 'regex:/^[0-9]{10,15}$/D'],
+            'phone' => ['nullable', 'string', 'regex:/^08[0-9]{8,11}$/D'],
             'password' => ['required', 'string', 'min:8'],
         ];
     }
@@ -142,7 +142,7 @@ class AuthController extends Controller
     {
         return [
             'username.regex' => 'Username hanya boleh berisi huruf, angka, garis bawah, dan garis pisah.',
-            'phone.regex' => 'Nomor telepon harus 10 sampai 15 angka.',
+            'phone.regex' => 'Nomor telepon harus diawali 08 dan terdiri dari 10 sampai 13 angka, contoh 081234567890.',
             'device_id.required_if' => 'Perbarui aplikasi WarungKu Kasir dulu untuk masuk.',
             'village_code.regex' => 'Wilayah tidak valid.',
         ];

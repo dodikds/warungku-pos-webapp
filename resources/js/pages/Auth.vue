@@ -7,11 +7,16 @@ import Icon from './Icon.vue';
 const props = defineProps({ mode: String });
 const router = useRouter();
 const route = useRoute();
-const form = reactive({ business_name: '', name: '', email: '', password: '', plan_months: null });
+const form = reactive({ name: '', phone: '', business_name: '', email: '', password: '', plan_months: null });
 // Paket yang ditekan di halaman depan: /daftar?paket=3
 form.plan_months = config.plans.find((p) => p.months === Number(route.query.paket))?.months ?? null;
 const pickPlan = form.plan_months !== null;
 const busy = ref(false);
+
+// Hanya angka, supaya nomor selalu tersimpan dalam satu format: 08xxxxxxxxxx.
+function typePhone(e) {
+    form.phone = e.target.value = e.target.value.replace(/\D/g, '');
+}
 
 async function submit() {
     busy.value = true;
@@ -38,11 +43,22 @@ async function submit() {
                     <select v-model="form.plan_months" class="input mt-1 font-normal"><option v-for="p in config.plans" :key="p.months" :value="p.months">{{ p.months }} bulan — {{ rp(p.price) }}{{ p.discount ? ` (hemat ${p.discount}%)` : '' }}</option></select>
                     <span class="mt-1 block font-normal text-stone-600">Gratis {{ config.trial }} hari. Belum perlu membayar sekarang.</span>
                 </label>
-                <input v-model="form.business_name" class="input" placeholder="Nama usaha" required>
-                <input v-model="form.name" class="input" placeholder="Nama Anda" required>
+                <label class="block text-sm font-semibold">Nama Anda
+                    <input v-model="form.name" class="input mt-1 font-normal" placeholder="Contoh: Budi Santoso" autocomplete="name" required>
+                </label>
+                <label class="block text-sm font-semibold">No. Telepon (WhatsApp)
+                    <input :value="form.phone" type="tel" inputmode="numeric" class="input mt-1 font-normal" placeholder="08xxxxxxxxxx" autocomplete="tel-national" pattern="08[0-9]{8,11}" title="Diawali 08, 10 sampai 13 angka. Contoh: 081234567890" required @input="typePhone">
+                </label>
+                <label class="block text-sm font-semibold">Nama usaha / toko
+                    <input v-model="form.business_name" class="input mt-1 font-normal" placeholder="Contoh: Warung Berkah" required>
+                </label>
             </template>
-            <input v-model="form.email" type="email" class="input" placeholder="Email" autocomplete="email" required>
-            <input v-model="form.password" type="password" class="input" placeholder="Kata sandi (min. 8 karakter)" minlength="8" required>
+            <label class="block text-sm font-semibold">Email
+                <input v-model="form.email" type="email" class="input mt-1 font-normal" placeholder="nama@email.com" autocomplete="email" required>
+            </label>
+            <label class="block text-sm font-semibold">Kata sandi
+                <input v-model="form.password" type="password" class="input mt-1 font-normal" placeholder="Minimal 8 karakter" minlength="8" required>
+            </label>
             <button class="btn w-full" :disabled="busy">{{ mode === 'login' ? 'Masuk' : 'Buat akun' }}</button>
         </form>
         <p class="mt-4 text-sm">
