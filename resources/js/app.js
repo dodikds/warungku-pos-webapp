@@ -4,6 +4,7 @@ import { api, session, setSession, config } from './lib';
 import Landing from './pages/Landing.vue';
 import Auth from './pages/Auth.vue';
 import Layout from './pages/Layout.vue';
+import Password from './pages/Password.vue';
 import Verify from './pages/Verify.vue';
 
 const page = (name) => pages[`./pages/app/${name}.vue`];
@@ -17,6 +18,9 @@ const router = createRouter({
         { path: '/', component: Landing },
         { path: '/masuk', component: Auth, props: { mode: 'login' } },
         { path: '/daftar', component: Auth, props: { mode: 'register' } },
+        // key: pindah antara keduanya harus mulai dari formulir kosong.
+        { path: '/lupa-sandi', component: Password, props: { mode: 'forgot', key: 'forgot' } },
+        { path: '/sandi-baru', component: Password, props: { mode: 'reset', key: 'reset' } },
         { path: '/verifikasi', component: Verify, meta: { auth: true, unverified: true } },
         {
             path: '/app',

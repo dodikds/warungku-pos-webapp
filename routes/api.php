@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\MasterController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
@@ -19,6 +20,8 @@ Route::middleware('throttle:10,1')->group(function () {
 });
 // Hitungan batasnya dipisah supaya memilih wilayah tidak menghabiskan jatah daftar & masuk.
 Route::post('register/check', [AuthController::class, 'check'])->middleware('throttle:20,1,register-check');
+Route::post('password/forgot', [PasswordResetController::class, 'send'])->middleware('throttle:5,1,password-forgot');
+Route::post('password/reset', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1,password-reset');
 Route::get('regions', [RegionController::class, 'index'])->middleware('throttle:120,1,regions');
 Route::post('webhooks/midtrans', [BillingController::class, 'midtrans']);
 

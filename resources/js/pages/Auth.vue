@@ -105,6 +105,7 @@ async function submit() {
         </ol>
         <form class="card space-y-3" @submit.prevent="next">
             <p v-if="route.query.terverifikasi" class="rounded-lg bg-emerald-50 p-2 text-sm text-emerald-800">Email sudah diverifikasi. Silakan masuk.</p>
+            <p v-if="route.query.sandi" class="rounded-lg bg-emerald-50 p-2 text-sm text-emerald-800">Kata sandi berhasil diganti. Silakan masuk.</p>
             <p v-if="session.error" class="rounded-lg bg-red-50 p-2 text-sm text-red-700">{{ session.error }}</p>
             <template v-if="mode === 'register' && step === 1">
                 <label v-if="pickPlan" class="block text-sm font-semibold">Paket langganan
@@ -127,6 +128,7 @@ async function submit() {
                 <label class="block text-sm font-semibold">Kata sandi
                     <input v-model="form.password" type="password" class="input mt-1 font-normal" placeholder="Minimal 8 karakter" minlength="8" required>
                 </label>
+                <p v-if="mode === 'login'" class="text-right text-sm"><RouterLink class="link" to="/lupa-sandi">Lupa kata sandi?</RouterLink></p>
                 <label v-if="mode === 'register'" class="block text-sm font-semibold">Promo Kode <span class="font-normal text-stone-600">(opsional)</span>
                     <input :value="form.promo_code" maxlength="50" class="input mt-1 font-normal uppercase placeholder:normal-case" placeholder="Isi jika punya" autocomplete="off" autocapitalize="characters" @input="form.promo_code = $event.target.value.trim().toUpperCase()">
                 </label>
