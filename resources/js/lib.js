@@ -4,6 +4,8 @@ const el = document.getElementById('app');
 export const config = {
     brand: el?.dataset.brand || 'DeePOS',
     price: Number(el?.dataset.price || 20000),
+    priceUser: Number(el?.dataset.priceUser || 20000),
+    baseUsers: Number(el?.dataset.baseUsers || 1),
     plans: JSON.parse(el?.dataset.plans || '[]'),
     whatsapp: el?.dataset.whatsapp || '',
     users: Number(el?.dataset.users || 0),

@@ -2,12 +2,14 @@
 import { config, rp } from '../lib';
 import Icon from './Icon.vue';
 
+// Kuota pengguna: harga dan jumlahnya sama dengan yang dipakai di tagihan.
+const userCost = `Sudah termasuk ${config.baseUsers} pengguna. Tambahan ${rp(config.priceUser)} per pengguna per bulan.`;
 const features = [
     ['Kasir cepat', 'Scan barcode, tahan transaksi, diskon, pajak, bayar campur, dan cetak struk.'],
     ['Stok rapi', 'Stok masuk dan keluar, opname, kartu stok, serta peringatan stok menipis.'],
     ['Pembelian', 'Catat belanja ke supplier dan retur. Harga modal ikut diperbarui.'],
     ['Laporan', 'Penjualan harian dan bulanan, laba kotor, produk terlaris, omzet per kasir.'],
-    ['Banyak pengguna', 'Peran pemilik, admin, dan kasir. Harga modal tersembunyi dari kasir.'],
+    ['Banyak pengguna', `Peran pemilik, admin, dan kasir. Harga modal tersembunyi dari kasir. ${userCost}`],
     ['Tetap jualan saat offline', 'Aplikasi Android dan iOS menyimpan transaksi lalu mengirimnya saat online.'],
 ];
 const types = ['Warung & kelontong', 'Kafe & kedai kopi', 'Rumah makan', 'Butik', 'Toko bangunan', 'Bengkel', 'Laundry', 'Apotek kecil'];
@@ -92,6 +94,7 @@ const faqs = [
         <div class="mx-auto max-w-6xl px-4 text-center">
             <h2 class="text-3xl font-bold">Semua fitur, pilih lama langganan</h2>
             <p class="mt-2 text-stone-600">Makin lama berlangganan, makin hemat.</p>
+            <p class="mt-1 font-semibold text-stone-800">{{ userCost }}</p>
             <ul class="mt-10 grid gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
                 <li v-for="(p, i) in config.plans" :key="p.months" class="relative flex flex-col items-center rounded-xl p-6 text-white shadow-lg" :class="planColors[i % planColors.length]">
                     <p v-if="p.discount && p.discount === bestDiscount" class="absolute -top-4 rounded-full border-2 border-orange-800 bg-white px-4 py-1 text-sm font-extrabold text-orange-900">Paling hemat</p>
