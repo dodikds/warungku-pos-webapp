@@ -3,6 +3,9 @@
 return [
     'brand' => env('POS_BRAND', 'DeePOS'),
     'price_monthly' => (int) env('POS_PRICE_MONTHLY', 20000),
+    // Pengguna yang sudah termasuk langganan, dan harga per bulan untuk tiap tambahan pengguna.
+    'base_users' => (int) env('POS_BASE_USERS', 1),
+    'price_user' => (int) env('POS_PRICE_USER', 20000),
     // Diskon paket langganan dalam persen: lama bulan => potongan.
     'plans' => [1 => 0, 3 => 5, 6 => 10, 12 => 15],
     // Masa coba hanya diberikan kepada pendaftar yang mengisi kode promo ini.

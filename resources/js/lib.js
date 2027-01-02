@@ -72,6 +72,7 @@ export const uuid = () =>
     crypto.randomUUID?.() ??
     '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
 export const methods = { cash: 'Tunai', qris: 'QRIS', transfer: 'Transfer', debit: 'Debit', ewallet: 'E-Wallet' };
+export const invoiceLabel = (i) => i.type === 'quota' ? `Kuota +${i.extra_users} pengguna` : i.months ? `${i.months} bulan${i.extra_users ? ` + ${i.extra_users} pengguna` : ''}` : 'Masa coba';
 export const isStaff = () => ['owner', 'admin'].includes(session.user?.role);
 
 export async function download(path, filename) {

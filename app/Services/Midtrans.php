@@ -23,7 +23,7 @@ class Midtrans
 
         return self::http(15)->post(self::host('app').'/snap/v1/transactions', [
             'transaction_details' => ['order_id' => $order, 'gross_amount' => $invoice->amount],
-            'item_details' => [['id' => 'langganan', 'price' => $invoice->amount, 'quantity' => 1, 'name' => "Langganan {$invoice->months} bulan"]],
+            'item_details' => [['id' => 'langganan', 'price' => $invoice->amount, 'quantity' => 1, 'name' => $invoice->label()]],
             'customer_details' => ['first_name' => auth()->user()->name, 'email' => auth()->user()->email],
             'callbacks' => ['finish' => $finishUrl],
             'expiry' => $expiry,

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Uji rincian produk terhadap server yang sedang jalan (database uji, bukan produksi).
+Server dijalankan dengan POS_BASE_USERS=5 supaya bisa menambah kasir tanpa membeli kuota.
 Pakai: DB_DATABASE=<database uji> python3 tests/e2e_product.py http://127.0.0.1:8000"""
 import json, subprocess, sys, uuid, urllib.request, urllib.error
 

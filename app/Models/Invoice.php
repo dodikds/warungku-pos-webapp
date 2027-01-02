@@ -25,6 +25,14 @@ class Invoice extends Model
         ]);
     }
 
+    /** "Langganan 3 bulan + 2 pengguna" atau "Tambahan kuota 2 pengguna". */
+    public function label(): string
+    {
+        return $this->type === 'quota'
+            ? "Tambahan kuota {$this->extra_users} pengguna"
+            : "Langganan {$this->months} bulan".($this->extra_users ? " + {$this->extra_users} pengguna" : '');
+    }
+
     public static function newCode(): string
     {
         return 'INV-'.now()->format('ymd').'-'.Str::upper(Str::random(10));

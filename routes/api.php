@@ -40,6 +40,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::middleware('role:owner')->group(function () {
             Route::get('billing', [BillingController::class, 'index']);
             Route::post('billing', [BillingController::class, 'store']);
+            Route::get('billing/quota', [BillingController::class, 'quota']);
+            Route::post('billing/quota', [BillingController::class, 'buyQuota']);
+            Route::put('billing/quota', [BillingController::class, 'updateQuota']);
             Route::post('billing/{invoice}/pay', [BillingController::class, 'pay']);
             Route::get('backup', [AccountController::class, 'backup']);
         });

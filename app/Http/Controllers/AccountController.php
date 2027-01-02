@@ -12,8 +12,10 @@ use App\Models\StockMovement;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Services\Regions;
+use App\Services\UserQuota;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -22,9 +24,13 @@ use Illuminate\Validation\ValidationException;
 /** Pengguna, pengaturan toko, dan cadangan data. */
 class AccountController extends Controller
 {
+    private const PHONE = ['nullable', 'string', 'regex:/^08[0-9]{8,11}$/D'];
+
+    private const PHONE_MESSAGE = ['phone.regex' => 'Nomor telepon harus diawali 08 dan terdiri dari 10 sampai 13 angka, contoh 081234567890.'];
+
     public function users(Request $request)
     {
-        return User::where('tenant_id', $request->user()->tenant_id)->orderBy('name')->get(['id', 'name', 'email', 'role', 'is_active']);
+        return User::where('tenant_id', $request->user()->tenant_id)->orderBy('name')->get(['id', 'name', 'email', 'phone', 'role', 'is_active']);
     }
 
     public function storeUser(Request $request)
@@ -32,15 +38,19 @@ class AccountController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:190', 'unique:users'],
+            'phone' => self::PHONE,
             'password' => ['required', 'string', 'min:8'],
             'role' => ['required', Rule::in(['admin', 'cashier'])],
-        ]);
+        ], self::PHONE_MESSAGE);
         $user = new User($data);
         $user->tenant_id = $request->user()->tenant_id;
         $user->email_verified_at = now();
-        $user->save();
+        DB::transaction(function () use ($user) {
+            UserQuota::ensureRoom($user->tenant_id);
+            $user->save();
+        });
 
-        return response()->json($user->only('id', 'name', 'email', 'role'), 201);
+        return response()->json($user->only('id', 'name', 'email', 'phone', 'role'), 201);
     }
 
     public function updateUser(Request $request, int $id)
@@ -48,19 +58,25 @@ class AccountController extends Controller
         $user = User::where('tenant_id', $request->user()->tenant_id)->where('role', '!=', 'owner')->findOrFail($id);
         $data = $request->validate([
             'name' => ['sometimes', 'string', 'max:150'],
+            'phone' => self::PHONE,
             'role' => ['sometimes', Rule::in(['admin', 'cashier'])],
             'is_active' => ['sometimes', 'boolean'],
             'password' => ['nullable', 'string', 'min:8'],
-        ]);
+        ], self::PHONE_MESSAGE);
         if (empty($data['password'])) {
             unset($data['password']);
         }
-        $user->update($data);
+        DB::transaction(function () use ($user, $data) {
+            if (($data['is_active'] ?? false) && ! $user->is_active) {
+                UserQuota::ensureRoom($user->tenant_id);
+            }
+            $user->update($data);
+        });
         if (isset($data['password']) || ! $user->is_active) {
             $user->tokens()->delete();
         }
 
-        return $user->only('id', 'name', 'email', 'role', 'is_active');
+        return $user->only('id', 'name', 'email', 'phone', 'role', 'is_active');
     }
 
     public function updateSettings(Request $request)

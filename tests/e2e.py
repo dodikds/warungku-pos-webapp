@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Uji alur API terhadap server yang sedang jalan (database uji, bukan produksi).
+Server dijalankan dengan POS_BASE_USERS=5 supaya bisa menambah kasir tanpa membeli kuota.
 Pakai: python3 tests/e2e.py http://127.0.0.1:8000 http://127.0.0.1:8001
 Server pertama: MIDTRANS_SERVER_KEY kosong. Server kedua: MIDTRANS_SERVER_KEY=test-server-key (uji webhook).
 Kedua server: POS_VERIFY_EMAIL=true dan MAIL_MAILER=log.
