@@ -40,6 +40,9 @@
     .panel-link { @apply cursor-pointer text-sm font-bold text-brand underline underline-offset-2; }
 }
 
+/* Kotak hitam di struk; tanpa `exact` browser membuang warna latar saat mencetak. */
+#receipt .ink { background: #000; color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
 @media print {
     body * { visibility: hidden; }
     #receipt, #receipt * { visibility: visible; }

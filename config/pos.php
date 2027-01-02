@@ -11,6 +11,8 @@ return [
     // true: pendaftar baru harus membuka tautan di emailnya sebelum bisa memakai aplikasi.
     // false: langsung masuk, dan hanya dikirimi email pemberitahuan. Keduanya butuh MAIL_* dan APP_URL yang benar.
     'verify_email' => (bool) env('POS_VERIFY_EMAIL', false),
+    // Metode bayar yang bisa dipilih di kasir, dipisah koma: cash,qris,transfer,debit,ewallet.
+    'payment_methods' => array_map('trim', explode(',', env('POS_PAYMENT_METHODS', 'cash'))),
     'bank_info' => env('POS_BANK_INFO', 'Isi POS_BANK_INFO di .env (nama bank, nomor rekening, atas nama)'),
     // Nomor WhatsApp penerima bukti transfer dan pusat bantuan di halaman depan, format 62xxx.
     'whatsapp' => env('POS_WHATSAPP'),

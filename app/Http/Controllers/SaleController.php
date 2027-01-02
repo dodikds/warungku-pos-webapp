@@ -8,6 +8,7 @@ use App\Services\SaleService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class SaleController extends Controller
@@ -33,7 +34,10 @@ class SaleController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate(SaleService::rules($request->user()->tenant_id));
+        // Hanya di sini: sync() menerima semua metode, sebab transaksinya sudah terjadi dan tidak boleh hilang.
+        $rules = SaleService::rules($request->user()->tenant_id);
+        $rules['payments.*.method'] = ['required', Rule::in(config('pos.payment_methods'))];
+        $data = $request->validate($rules, ['payments.*.method.in' => 'Metode pembayaran ini sedang dinonaktifkan.']);
 
         return response()->json($this->sales->create($data), 201);
     }

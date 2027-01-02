@@ -103,6 +103,12 @@ def sale(qty=1, paid=None, method='cash', **kw):
             'payments': [{'method': method, 'amount': paid if paid is not None else qty * 10000}], **kw}
 
 
+def synced(paid):
+    row = {**sale(1, paid, 'qris'), 'sold_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
+    row['items'][0]['price'] = 10000
+    return call('POST', 'sync/sales', {'sales': [row]}, A)[1]['results'][0]
+
+
 check('toko B tak bisa jual produk A', call('POST', 'sales', sale(), B)[0] == 422)
 body = sale(2, 50000)
 s, t = call('POST', 'sales', body, A)
@@ -111,7 +117,10 @@ check('harga modal tidak bocor di struk', 'cost' not in t['items'][0])
 call('POST', 'sales', body, A)
 check('kirim ulang tidak dobel', stock() == 8)
 check('bayar kurang ditolak', call('POST', 'sales', sale(1, 500), A)[0] == 422)
-check('kembalian non-tunai ditolak', call('POST', 'sales', sale(1, 50000, 'qris'), A)[0] == 422)
+r = synced(50000)
+check('kembalian non-tunai ditolak', not r['ok'] and 'uang tunai' in r['error'], r)
+s, r = call('POST', 'sales', sale(1, method='qris'), A)
+check('metode nonaktif ditolak di kasir', s == 422 and 'dinonaktifkan' in r['message'], r)
 check('stok kurang ditolak', call('POST', 'sales', sale(99), A)[0] == 422 and stock() == 8)
 check('batal transaksi mengembalikan stok', call('POST', f"sales/{t['id']}/void", {}, A)[0] == 200 and stock() == 10)
 check('tidak bisa batal dua kali', call('POST', f"sales/{t['id']}/void", {}, A)[0] == 422 and stock() == 10)
@@ -206,5 +215,8 @@ def hook(amount, key=SERVER_KEY):
 check('webhook tanda tangan palsu ditolak', hook('20000.00', 'salah') == 403)
 check('webhook nominal beda ditolak', hook('1.00') == 422)
 check('webhook sah', hook('20000.00') == 200 and call('GET', 'me', token=A)[1]['tenant']['active_until'] > until)
+
+r = synced(10000)
+check('metode nonaktif tetap diterima dari sinkron', r['ok'], r)
 
 print(f'\nSEMUA LULUS ({passed} pemeriksaan)')

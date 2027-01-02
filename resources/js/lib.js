@@ -7,6 +7,7 @@ export const config = {
     plans: JSON.parse(el?.dataset.plans || '[]'),
     whatsapp: el?.dataset.whatsapp || '',
     users: Number(el?.dataset.users || 0),
+    payments: JSON.parse(el?.dataset.payments || '["cash"]'),
     trial: Number(el?.dataset.trial || 3),
 };
 

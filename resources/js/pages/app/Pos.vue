@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
-import { api, run, rp, uuid, methods, session } from '../../lib';
+import { api, run, rp, uuid, methods, session, config } from '../../lib';
 import Receipt from './Receipt.vue';
 
 const products = ref([]);
@@ -10,7 +10,8 @@ const search = ref('');
 const cart = ref([]);
 const discount = ref(0);
 const customerId = ref(null);
-const payments = ref([{ method: 'cash', amount: 0 }]);
+const active = config.payments; // metode bayar yang sedang diaktifkan
+const payments = ref([{ method: active[0], amount: 0 }]);
 const receipt = ref(null);
 const busy = ref(false);
 let requestId = uuid();
@@ -63,7 +64,7 @@ function reset() {
     cart.value = [];
     discount.value = 0;
     customerId.value = null;
-    payments.value = [{ method: 'cash', amount: 0 }];
+    payments.value = [{ method: active[0], amount: 0 }];
 }
 
 async function pay() {
@@ -140,13 +141,14 @@ async function resume(h) {
             <p class="flex justify-between text-sm"><span>Pajak {{ session.tenant.tax_percent }}%</span><span>{{ rp(tax) }}</span></p>
             <p class="flex justify-between text-2xl font-extrabold"><span>Total</span><span>{{ rp(total) }}</span></p>
             <div v-for="(p, i) in payments" :key="i" class="flex gap-2">
-                <select v-model="p.method" class="input w-32!"><option v-for="(label, key) in methods" :key="key" :value="key">{{ label }}</option></select>
+                <span v-if="active.length === 1" class="w-32 shrink-0 self-center text-sm font-medium">{{ methods[p.method] }}</span>
+                <select v-else v-model="p.method" class="input w-32!"><option v-for="key in active" :key="key" :value="key">{{ methods[key] }}</option></select>
                 <input v-model.number="p.amount" type="number" min="0" class="input" aria-label="Nominal bayar">
                 <button v-if="i > 0" class="link-red" @click="payments.splice(i, 1)">×</button>
             </div>
             <div class="flex justify-between">
                 <button class="link" @click="payments[payments.length - 1].amount = Math.max(0, total - (paid - num(payments[payments.length - 1].amount)))">Uang pas</button>
-                <button v-if="payments.length < 5" class="link" @click="payments.push({ method: 'qris', amount: 0 })">+ Bayar campur</button>
+                <button v-if="active.length > 1 && payments.length < 5" class="link" @click="payments.push({ method: active[1], amount: 0 })">+ Bayar campur</button>
             </div>
             <p class="flex justify-between text-sm"><span>Kembalian</span><span class="font-bold">{{ rp(Math.max(0, paid - total)) }}</span></p>
             <div class="flex gap-2">
