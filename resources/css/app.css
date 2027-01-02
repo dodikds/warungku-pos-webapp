@@ -43,6 +43,12 @@
 @media print {
     body * { visibility: hidden; }
     #receipt, #receipt * { visibility: visible; }
-    #receipt { position: absolute; top: 0; left: 0; margin: 0; box-shadow: none; }
+    /* Printer thermal tidak bisa mencetak sampai tepi kertas (58 mm hanya 48 mm, 80 mm hanya 72 mm),
+       jadi isi struk ditaruh di tengah area cetak. Bila halaman dari driver sudah selebar area cetak, dipakai penuh. */
+    #receipt {
+        position: absolute; top: 0; left: 0; margin: 0; box-shadow: none; overflow-wrap: break-word;
+        width: min(100%, var(--paper)) !important;
+        padding-inline: calc((min(100%, var(--paper)) - min(100%, var(--printable))) / 2 + 1mm);
+    }
     @page { margin: 0; }
 }

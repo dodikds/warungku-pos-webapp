@@ -9,7 +9,7 @@ const print = () => window.print();
 <template>
     <div class="fixed inset-0 z-20 overflow-auto bg-black/50 p-4" @click.self="$emit('close')">
         <div class="mx-auto w-fit">
-            <div id="receipt" class="bg-white p-3 font-mono text-xs shadow" :style="{ width: session.tenant.receipt_width + 'mm' }">
+            <div id="receipt" class="bg-white p-3 font-mono text-xs shadow" :style="{ width: session.tenant.receipt_width + 'mm', '--paper': session.tenant.receipt_width + 'mm', '--printable': (session.tenant.receipt_width === 80 ? 72 : 48) + 'mm' }">
                 <p class="text-center font-bold">{{ session.tenant.name }}</p>
                 <p class="text-center">{{ session.tenant.address }}</p>
                 <p class="text-center">{{ session.tenant.phone }}</p>
@@ -28,6 +28,7 @@ const print = () => window.print();
                     <p class="flex justify-between"><span>Kembali</span><span>{{ rp(sale.change) }}</span></p>
                 </div>
                 <p class="mt-2 text-center">{{ session.tenant.receipt_footer }}</p>
+                <p class="mt-2 text-center text-[10px]">Powered by DeePOS</p>
             </div>
             <div class="mt-3 flex gap-2">
                 <button class="btn flex-1" @click="print">Cetak</button>
