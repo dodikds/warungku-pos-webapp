@@ -26,7 +26,7 @@ def check(label, cond, extra=''):
 
 
 def owner(n):
-    d = call('POST', 'register', {'business_name': 'Toko ' + n, 'name': n, 'email': f'{n}-{run}@x.test', 'password': 'rahasia123'})[1]
+    d = call('POST', 'register', {'business_name': 'Toko ' + n, 'name': n, 'email': f'{n}-{run}@x.test', 'password': 'rahasia123', 'promo_code': 'GRATIS3HARI'})[1]
     subprocess.run(['php', 'artisan', 'pos:verify-email', d['user']['email']], check=True, stdout=subprocess.DEVNULL)
     return d
 

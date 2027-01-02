@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Uji pendaftaran dari aplikasi terhadap server yang sedang jalan (database uji, bukan produksi). Butuh internet untuk data wilayah.
+POS_VERIFY_EMAIL dibiarkan false (bawaan).
 Pakai: python3 tests/e2e_register.py http://127.0.0.1:8000"""
 import json, sys, uuid, urllib.request, urllib.error
 
@@ -43,10 +44,20 @@ for field, bad in (('email', 'salah'), ('username', 'ada spasi'), ('phone', '081
     check(f'periksa: {field} salah ditolak', s == 422 and list(d['errors']) == [field], d)
 s, d = call('POST', 'register', {**acc, 'village_code': '99.99.99.9999'})
 check('wilayah palsu ditolak', s == 422 and 'village_code' in d['errors'], d)
-s, d = call('POST', 'register', {**acc, 'village_code': code, 'referral_code': None, 'device_name': 'mobile', 'device_id': f'hp-{run}'})
+s, d = call('POST', 'register', {**acc, 'village_code': code, 'referral_code': 'GRATIS3HARI', 'device_name': 'mobile', 'device_id': f'hp-{run}'})
 check('daftar dari aplikasi', s == 201 and d['token'] and d['tenant']['is_active'] and d['user']['role'] == 'owner', d)
 check('data tersimpan', d['user']['username'] == acc['username'] and d['user']['phone'] == acc['phone'] and d['tenant']['name'] == 'Toko ' + acc['username']
       and d['tenant']['region'] == 'Kel Ngentrong, Kec Campurdarat, Kabupaten Tulungagung, Prov Jawa Timur', d)
+web = lambda n, **x: {'business_name': n, 'name': n, 'email': f'{n}-{run}@x.test', 'password': 'rahasia123', **x}
+s, d2 = call('POST', 'register/check', {**web('p'), 'promo_code': 'SALAH'})
+check('kode promo salah ditolak', s == 422 and list(d2['errors']) == ['promo_code'], d2)
+s, d2 = call('POST', 'register', web('p', promo_code='gratis3hari'))
+check('kode promo memberi masa coba', s == 201 and d2['tenant']['is_active'] and d2['tenant']['is_trial'], d2)
+s, d2 = call('POST', 'register', web('q'))
+check('tanpa kode promo tidak ada masa coba', s == 201 and not d2['tenant']['is_active'] and not d2['tenant']['is_trial'], d2)
+req = urllib.request.Request(BASE + 'billing', headers={'Accept': 'application/json', 'Authorization': 'Bearer ' + d2['token']})
+check('tanpa kode promo belum ada tagihan', json.loads(urllib.request.urlopen(req).read())['invoices'] == [])
+check('langsung aktif tanpa verifikasi email', d['user']['email_verified'] and d['verification_sent'], d)
 s, d = call('POST', 'register/check', acc)
 check('email & username terpakai ditolak', s == 422 and sorted(d['errors']) == ['email', 'username'], d)
 for who in (acc['username'], acc['email']):

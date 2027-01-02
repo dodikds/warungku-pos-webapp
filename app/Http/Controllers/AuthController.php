@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\AccountRegistered;
 use App\Models\Invoice;
 use App\Models\LoginHistory;
 use App\Models\Tenant;
@@ -10,6 +11,7 @@ use App\Services\Regions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -28,7 +30,10 @@ class AuthController extends Controller
         ] + $this->deviceRules() + $this->accountRules(), $this->accountMessages());
         $region = isset($data['village_code']) ? Regions::resolve($data['village_code']) : null;
 
-        $user = DB::transaction(function () use ($data, $region) {
+        // Aplikasi ponsel belum punya kolom promo_code, jadi kodenya juga diterima lewat referral_code.
+        $trial = $this->isTrialCode($data['promo_code'] ?? null) || $this->isTrialCode($data['referral_code'] ?? null);
+
+        $user = DB::transaction(function () use ($data, $region, $trial) {
             $tenant = Tenant::create([
                 'name' => $data['business_name'] ?? 'Toko '.$data['username'],
                 'phone' => $data['phone'] ?? null,
@@ -36,7 +41,8 @@ class AuthController extends Controller
                 'region' => $region,
                 'referral_code' => $data['referral_code'] ?? null,
                 'plan_months' => $data['plan_months'] ?? null,
-                'active_until' => now()->addDays(config('pos.trial_days')),
+                'is_trial' => $trial,
+                'active_until' => $trial ? now()->addDays(config('pos.trial_days')) : now(),
             ]);
             $user = new User([
                 'name' => $data['name'] ?? $data['username'],
@@ -48,12 +54,19 @@ class AuthController extends Controller
             ]);
             $user->tenant_id = $tenant->id;
             $user->save();
-            Invoice::recordTrial($tenant);
+            if ($trial) {
+                Invoice::recordTrial($tenant);
+            }
 
             return $user->refresh();
         });
 
-        $sent = $this->sendVerification($user);
+        if (config('pos.verify_email')) {
+            $sent = $this->sendVerification($user);
+        } else {
+            $this->sendRegistered($user);
+            $sent = true; // Tidak ada verifikasi yang perlu dikirim ulang oleh klien.
+        }
 
         return response()->json($this->session($user, $request) + ['verification_sent' => $sent], 201);
     }
@@ -108,6 +121,16 @@ class AuthController extends Controller
         return response()->noContent();
     }
 
+    /** Pemberitahuan saja; akun sudah bisa dipakai walau email ini gagal terkirim. */
+    private function sendRegistered(User $user): void
+    {
+        try {
+            Mail::to($user->email)->send(new AccountRegistered);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
     /** Gangguan server email tidak boleh menggagalkan pendaftaran. */
     private function sendVerification(User $user): bool
     {
@@ -135,7 +158,19 @@ class AuthController extends Controller
             'username' => ['nullable', 'string', 'min:3', 'max:50', 'regex:/^[A-Za-z0-9_-]+$/D', 'unique:users'],
             'phone' => ['nullable', 'string', 'regex:/^08[0-9]{8,11}$/D'],
             'password' => ['required', 'string', 'min:8'],
+            'promo_code' => ['nullable', 'string', 'max:50', function ($attribute, $value, $fail) {
+                if (! $this->isTrialCode($value)) {
+                    $fail('Kode promo tidak berlaku.');
+                }
+            }],
         ];
+    }
+
+    private function isTrialCode(?string $code): bool
+    {
+        $valid = (string) config('pos.trial_code');
+
+        return $valid !== '' && mb_strtoupper(trim((string) $code)) === mb_strtoupper($valid);
     }
 
     private function accountMessages(): array

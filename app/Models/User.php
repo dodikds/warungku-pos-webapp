@@ -28,6 +28,12 @@ class User extends Authenticatable implements MustVerifyEmail
         });
     }
 
+    /** Selama verifikasi dimatikan, semua akun dianggap sudah terverifikasi tanpa mengubah datanya. */
+    public function hasVerifiedEmail(): bool
+    {
+        return ! config('pos.verify_email') || parent::hasVerifiedEmail();
+    }
+
     public function tenant()
     {
         return $this->belongsTo(Tenant::class);

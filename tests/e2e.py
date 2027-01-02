@@ -2,6 +2,7 @@
 """Uji alur API terhadap server yang sedang jalan (database uji, bukan produksi).
 Pakai: python3 tests/e2e.py http://127.0.0.1:8000 http://127.0.0.1:8001
 Server pertama: MIDTRANS_SERVER_KEY kosong. Server kedua: MIDTRANS_SERVER_KEY=test-server-key (uji webhook).
+Kedua server: POS_VERIFY_EMAIL=true dan MAIL_MAILER=log.
 Butuh: php artisan di folder saat ini (untuk menjadikan admin & memundurkan masa aktif)."""
 import hashlib, json, re, subprocess, sys, time, uuid, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
@@ -49,7 +50,7 @@ run = uuid.uuid4().hex[:8]
 
 
 def register(n):
-    s, d = call('POST', 'register', {'business_name': 'Toko ' + n, 'name': n, 'email': f'{n}-{run}@x.test', 'password': 'rahasia123'})
+    s, d = call('POST', 'register', {'business_name': 'Toko ' + n, 'name': n, 'email': f'{n}-{run}@x.test', 'password': 'rahasia123', 'promo_code': 'GRATIS3HARI'})
     check(f'daftar {n}', s == 201, (s, d))
     return d
 

@@ -18,16 +18,16 @@ const planPoints = ['Transaksi dan produk tanpa batas', 'Fitur lengkap', 'Bisa b
 const steps = [['Daftar', 'Isi nama usaha, email, dan kata sandi.'], ['Masukkan produk', 'Tambah harga, barcode, dan stok awal.'], ['Mulai jualan', 'Pakai dari browser atau aplikasi di ponsel.'], ['Pantau', 'Lihat omzet dan stok dari mana saja.']];
 // Kiriman pelanggan; tampilkan hanya yang sudah mengizinkan.
 const testimonials = [
-    { quote: 'WarungKu POS sangat mudah dipahami. Karyawan baru bisa langsung menggunakannya, dan pengecekan stok dan proses penjualan sekarang jauh lebih cepat.', name: 'Narendra Atariz', shop: 'Cemerlang Kopi' },
-    { quote: 'Setelah pakai aplikasi WarungKu POS, tak perlu repot-repot lagi dengan hitung stok dan laporan penjualan. Semuanya tinggal lihat dan pantau, bisnis jadi lebih mudah dan menyenangkan.', name: 'Rahmad Hidayat', shop: 'Barokah Mart' },
+    { quote: 'DeePOS sangat mudah dipahami. Karyawan baru bisa langsung menggunakannya, dan pengecekan stok dan proses penjualan sekarang jauh lebih cepat.', name: 'Narendra Atariz', shop: 'Cemerlang Kopi' },
+    { quote: 'Setelah pakai aplikasi DeePOS, tak perlu repot-repot lagi dengan hitung stok dan laporan penjualan. Semuanya tinggal lihat dan pantau, bisnis jadi lebih mudah dan menyenangkan.', name: 'Rahmad Hidayat', shop: 'Barokah Mart' },
     { quote: 'Laporan omzet harian bisa saya lihat dari HP tanpa harus datang ke outlet. Praktis untuk memantau usaha kapan saja.', name: 'Alex Wijaya', shop: 'Borobudur Fashion' },
 ];
 // Menekan logo saat sudah di halaman depan tidak berpindah rute, jadi gulirkan sendiri.
 const toTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
-const supportUrl = config.whatsapp && `https://wa.me/${config.whatsapp}?text=${encodeURIComponent('Halo WarungKu POS, saya ingin mengetahui informasi lebih lanjut.')}`;
+const supportUrl = config.whatsapp && `https://wa.me/${config.whatsapp}?text=${encodeURIComponent('Halo DeePOS, saya ingin mengetahui informasi lebih lanjut.')}`;
 const faqs = [
     ['Apakah ada biaya pasang?', 'Tidak ada. Hanya biaya langganan, bisa per 1, 3, 6, atau 12 bulan.'],
-    ['Bagaimana setelah masa coba habis?', 'Data Anda tetap bisa dibuka. Transaksi baru bisa dibuat lagi setelah berlangganan.'],
+    ['Bagaimana setelah masa langganan habis?', 'Data Anda tetap bisa dibuka. Transaksi baru bisa dibuat lagi setelah langganan diperpanjang.'],
     ['Bisa dipakai tanpa internet?', 'Kasir di aplikasi ponsel bisa. Versi web membutuhkan internet.'],
     ['Printer apa yang didukung?', 'Web memakai dialog cetak browser. Aplikasi ponsel memakai printer thermal Bluetooth ESC/POS 58 atau 80 mm.'],
     ['Bisakah data saya diunduh?', 'Bisa. Pemilik toko dapat mengunduh seluruh data dari menu Pengaturan.'],
@@ -44,7 +44,7 @@ const faqs = [
                 <a href="#testimoni" class="hidden sm:inline">Testimoni</a>
                 <a href="#faq" class="hidden sm:inline">Tanya jawab</a>
                 <RouterLink to="/masuk">Masuk</RouterLink>
-                <RouterLink to="/daftar" class="btn max-sm:px-3">Coba gratis</RouterLink>
+                <RouterLink to="/daftar" class="btn max-sm:px-3">Daftar Sekarang</RouterLink>
             </div>
         </nav>
     </header>
@@ -57,9 +57,9 @@ const faqs = [
                     <span>Digunakan oleh <strong class="font-bold text-brand">{{ config.users.toLocaleString('id-ID') }}+ pengguna</strong> di seluruh Indonesia</span>
                 </p>
                 <h1 class="text-4xl font-extrabold leading-tight md:text-5xl">Kasir, stok, dan laba toko Anda dalam satu tempat.</h1>
-                <p class="mt-4 text-lg text-emerald-100">Aplikasi POS untuk UMKM. {{ rp(config.price) }} per bulan, gratis {{ config.trial }} hari pertama.</p>
+                <p class="mt-4 text-lg text-emerald-100">Aplikasi POS untuk UMKM. {{ rp(config.price) }} per bulan.</p>
                 <div class="mt-8 flex flex-wrap gap-3">
-                    <RouterLink to="/daftar" class="rounded-lg bg-amber-400 px-6 py-3 font-bold text-emerald-950 hover:bg-amber-300">Mulai gratis</RouterLink>
+                    <RouterLink to="/daftar" class="rounded-lg bg-amber-400 px-6 py-3 font-bold text-emerald-950 hover:bg-amber-300">Daftar Sekarang</RouterLink>
                     <a href="#fitur" class="rounded-lg border border-emerald-500 px-6 py-3 font-semibold">Lihat fitur</a>
                 </div>
             </div>
@@ -110,7 +110,7 @@ const faqs = [
                         <li v-for="t in planPoints" :key="t">{{ t }}</li>
                     </ul>
                     <div class="w-full">
-                        <RouterLink :to="{ path: '/daftar', query: { paket: p.months } }" :aria-label="`Coba Gratis ${config.trial} Hari, paket ${p.months} bulan`" class="block rounded-lg bg-white px-4 py-3 font-bold text-stone-900 hover:bg-stone-100">Coba Gratis {{ config.trial }} Hari</RouterLink>
+                        <RouterLink :to="{ path: '/daftar', query: { paket: p.months } }" :aria-label="`Daftar Sekarang, paket ${p.months} bulan`" class="block rounded-lg bg-white px-4 py-3 font-bold text-stone-900 hover:bg-stone-100">Daftar Sekarang</RouterLink>
                     </div>
                 </li>
             </ul>

@@ -2,7 +2,7 @@ import { reactive } from 'vue';
 
 const el = document.getElementById('app');
 export const config = {
-    brand: el?.dataset.brand || 'WarungKu POS',
+    brand: el?.dataset.brand || 'DeePOS',
     price: Number(el?.dataset.price || 20000),
     plans: JSON.parse(el?.dataset.plans || '[]'),
     whatsapp: el?.dataset.whatsapp || '',

@@ -31,7 +31,7 @@ async function order() {
     <h1 class="title">Langganan</h1>
     <template v-if="data">
         <div class="card max-w-xl space-y-3">
-            <p>Status: <strong>{{ data.tenant.is_active ? (data.tenant.is_trial ? 'Masa coba' : 'Aktif') : 'Tidak aktif' }}</strong>, berlaku sampai {{ dt(data.tenant.active_until) }}</p>
+            <p>Status: <strong>{{ data.tenant.is_active ? (data.tenant.is_trial ? 'Masa coba' : 'Aktif') : 'Tidak aktif' }}</strong><template v-if="data.invoices.some((i) => i.status === 'paid')">, berlaku sampai {{ dt(data.tenant.active_until) }}</template></p>
             <p>{{ rp(data.price_monthly) }} per bulan</p>
             <div class="flex gap-2">
                 <select v-model="months" class="input w-auto!"><option v-for="p in data.plans" :key="p.months" :value="p.months">{{ p.months }} bulan — {{ rp(p.price) }}{{ p.discount ? ` (hemat ${p.discount}%)` : '' }}</option></select>

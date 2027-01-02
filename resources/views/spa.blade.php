@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ config('pos.brand') }} — Aplikasi kasir online Rp{{ number_format(config('pos.price_monthly'), 0, ',', '.') }}/bulan</title>
-    <meta name="description" content="Kasir, stok, pembelian, dan laporan untuk UMKM. Coba gratis {{ config('pos.trial_days') }} hari.">
+    <meta name="description" content="Kasir, stok, pembelian, dan laporan untuk UMKM.">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-stone-50 text-stone-800 antialiased">

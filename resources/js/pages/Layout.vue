@@ -109,8 +109,8 @@ async function logout() {
             <div id="page-header" class="z-10 md:sticky md:top-0 print:hidden"></div>
             <main class="p-4 md:p-6">
                 <p v-if="session.tenant && !session.tenant.is_active" class="mb-3 rounded-lg bg-red-100 p-3 text-sm text-red-800">
-                    Masa aktif habis. Data masih bisa dilihat.
-                    <RouterLink v-if="session.user?.role === 'owner'" to="/app/langganan" class="font-bold underline">Perpanjang</RouterLink>
+                    Langganan tidak aktif. Data masih bisa dilihat.
+                    <RouterLink v-if="session.user?.role === 'owner'" to="/app/langganan" class="font-bold underline">Pilih paket</RouterLink>
                 </p>
                 <p v-else-if="session.tenant?.is_trial" class="mb-3 rounded-lg bg-amber-100 p-3 text-sm">Masa coba sampai {{ dt(session.tenant.active_until) }}.</p>
                 <p v-if="session.error" class="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{{ session.error }}</p>
